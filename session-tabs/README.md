@@ -11,7 +11,8 @@ Closing a tab archives its session. Nothing is lost: `mod+shift+t` brings it bac
 session.
 
 - The row shows the sessions of the shown session's project, oldest first. A session whose name ends with the
-  word "main" (or "principal", in French) is the main one and always comes first. The shown one is marked, and a click opens another.
+  word "main" (or "principal", in French) is the main one and always comes first. The shown one is marked, and a click
+  opens another.
 - Each tab starts with the logo of its model's provider, Claude's in its brand's colour. It follows a change of model or
   account. A provider without a logo leaves no gap. On hover: the model, the account's name and the state in words.
 - After the name, a shape says what the session is doing: Pi's moving mark at work, a question mark while it waits for
@@ -52,9 +53,10 @@ page. From outside every project, down leads to the first and up to the last.
 Closing a tab archives its session, as Pi's own Archive session does, and shows the tab on its right, else on its left,
 else the project's page. A session at work is asked about first: archiving stops its work, and a reopened one goes on
 with it. A main tab never closes: the key does nothing there. With nothing to close (Home, Settings, a sheet open over
-the page) the key does nothing, and the Mac app's window stays open: the page gets `mod+w` before the app's File menu, whose Close acts only on
-a key the page leaves. The window still closes where the page cannot take the key: while it loads, during Pi's guided
-tour, or with the focus inside an embedded frame (an HTML widget). A web browser keeps `mod+w` for itself.
+the page) the key does nothing, and the Mac app's window stays open: the page gets `mod+w` before the app's File menu,
+whose Close acts only on a key the page leaves. The window still closes where the page cannot take the key: while it
+loads, during Pi's guided tour, or with the focus inside an embedded frame (an HTML widget). A web browser keeps `mod+w`
+for itself.
 
 Reopening brings back the last tab closed with this key on this device, up to 20 of them. Sessions archived elsewhere are
 in Pi's own Restore session. Pi gives `mod+shift+t` to New terminal, which wins in a session, so `keybindings.json` has to
@@ -84,9 +86,9 @@ a terminal and a widget go on. The draft, the cursor and the line being read sta
 ![The conversation alone, under the title bar](docs/full-view.png)
 
 It holds from one session to the next. A reload ends it, and so does another view asked for in the session (a file's
-link), which would open out of sight. Home, Settings and boards keep their sidebar. Show sidebar
-and Hide sidebar do nothing meanwhile, by any key: the change would only show at the end. Asked for from a pane beside the chat,
-it moves the focus to the chat, which ends that pane's zoom, as Pi does.
+link), which would open out of sight. Home, Settings and boards keep their sidebar. Show sidebar and Hide sidebar do
+nothing meanwhile, by any key: the change would only show at the end. Asked for from a pane beside the chat, it moves
+the focus to the chat, which ends that pane's zoom, as Pi does.
 
 Pi gives `mod+shift+enter` to the chat mode of the message field, which hears it first, so `keybindings.json` has to take
 it back. The button beside the field still switches chat mode:
@@ -97,17 +99,19 @@ it back. The button beside the field still switches chat mode:
 
 ## Opening a window
 
-A page load that starts at `/`, as the Mac app's new window does, shows the session last shown on this device, whatever its
-project, with no Home before it. Archived or gone meanwhile, it gives way to its project's main session, else to the newest
-one there, else to Home.
+A page load that starts at `/`, as the Mac app's new window does, shows the session last shown on this device, whatever
+its project, with no Home before it. Archived or gone meanwhile, it gives way to its project's main session, else to the
+newest one there, else to Home.
 
 Home stays one move away: a click, Back or its command shows it, and so does a reload there. Any other address is left
 alone. Pi's own Start app setting picks an app, never a session, so it can't do this.
 
 ## How it works
 
-`web.tsx` draws the row, `tab.tsx` one tab, `account.tsx` its logo, `reorder.tsx` its drag, `asks.ts` says who waits for an answer, `close.tsx` closes and reopens tabs, `sidebar-keys.tsx` the keys of the sidebar, `full.tsx` is the full view and `reading.ts` keeps the line being read there, `arrive.tsx` opens a new
-window on the last session, `places.ts` says where the person is, `order.ts` the order of a project's sessions.
+`web.tsx` draws the row, `tab.tsx` one tab, `account.tsx` its logo, `reorder.tsx` its drag, `asks.ts` says who waits for
+an answer, `close.tsx` closes and reopens tabs, `sidebar-keys.tsx` the keys of the sidebar, `full.tsx` is the full view
+and `reading.ts` keeps the line being read there, `arrive.tsx` opens a new window on the last session, `places.ts` says
+where the person is, `order.ts` the order of a project's sessions.
 
 `web.tsx` replaces `TitleBarView`, the title bar's look, with the built-in bar whose title is the row. A `TitleBarItem`
 would fold into ⋯ as soon as it is wide; the title's place takes the room left and never folds. In a browser the bar
@@ -144,4 +148,5 @@ Plugins page.
 
 ## Test it
 
-From the repository's root: `scripts/test.sh e2e session-tabs` runs a throwaway Pi Roam with its page in a headless Chromium.
+From the repository's root: `scripts/test.sh e2e session-tabs` runs a throwaway Pi Roam with its page in a headless
+Chromium.

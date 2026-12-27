@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
-  <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png">
+  <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png" width="720">
 </picture>
 
 Five plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
@@ -16,7 +16,7 @@ pi-roam plugin install git:github.com/mirkobozzetto/pi-roam-setup
 Or on Pi's Plugins page: Add plugin, then `git:github.com/mirkobozzetto/pi-roam-setup`. That line follows `main`. To stay on
 one version, end it with its tag: `git:github.com/mirkobozzetto/pi-roam-setup@v0.1.0`.
 
-Tested with **Pi Roam 1.12.0**, in the Mac app. The checks run on Linux too, against the npm package.
+Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linux, against the npm package.
 
 ## What each plugin does
 
@@ -53,7 +53,7 @@ message box.
 
 ## Limits
 
-- Four of the five change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server. An
+- All five change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
   update of Pi Roam can break that. A part of another shape is left alone, so what you should see then is Pi's own.
 - Free answer lets a written answer through for any question with choices, as Pi's server can't tell who asked it.
 - Session tabs replaces the look of the title bar: another plugin doing so conflicts with it. It draws no tabs on a phone.

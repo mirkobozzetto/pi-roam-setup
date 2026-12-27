@@ -88,8 +88,8 @@ of your tabs is kept, in case you install again.
 ## The settings
 
 [`setup/`](setup/README.md) holds what goes around the plugins, to copy piece by piece: keys in the manner of
-[Herdr](https://github.com/herdrdev/herdr), the commands `/space`, `/tab`, `/account` and `/sessions`, Claude Code's skills
-and MCP servers in Pi. The install above brings none of it.
+[Herdr](https://github.com/herdrdev/herdr), the commands `/new`, `/space`, `/tab`, `/account` and `/sessions`, Claude
+Code's skills and MCP servers in Pi. The install above brings none of it.
 
 ## Work on it
 

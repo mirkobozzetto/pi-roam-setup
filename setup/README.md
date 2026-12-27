@@ -9,7 +9,7 @@ commands from the root of a clone. A link follows the clone: `git pull` updates 
 | What | Where it goes |
 | --- | --- |
 | [`keybindings.json`](keybindings.json): [Herdr](https://github.com/herdrdev/herdr)'s keys, and the ones the session tabs need | `ln -s "$PWD/setup/keybindings.json" ~/.config/pi/server/default/keybindings.json` |
-| [`prompts/`](prompts): `/space`, `/tab` and `/account` | `ln -s "$PWD"/setup/prompts/*.md ~/.config/pi/prompts/` |
+| [`prompts/`](prompts): `/new`, `/space`, `/tab` and `/account` | `ln -s "$PWD"/setup/prompts/*.md ~/.config/pi/prompts/` |
 | [`session-finder/`](session-finder/SKILL.md): `/sessions`, which finds a Claude Code session and picks it up in Pi | `ln -s "$PWD/setup/session-finder" ~/.config/pi/skills/sessions` |
 | [`sync-skills.py`](sync-skills.py): Claude Code's skills and instructions, in Pi | `python3 setup/sync-skills.py` |
 | [`mcp/`](mcp/README.md): Exa with a key, and Claude Code's own MCP servers, in Pi | [its page](mcp/README.md) |
@@ -17,10 +17,12 @@ commands from the root of a clone. A link follows the clone: `git pull` updates 
 You have a `keybindings.json` already? Copy the lines you want into it instead. Its last two entries are for a Belgian
 keyboard: drop them on another one.
 
-## The three commands
+## The four commands
 
 They take plain words, and answer in the language of the person.
 
+- `/new [what to do next]` empties the agent's context, as `/clear` does in Claude Code. The conversation stays on the
+  screen, under a line that says where the new context starts.
 - `/space <name and folder>` makes a project with this conversation as its main session.
 - `/tab <task or brief>` opens another session in it, gives it its task, and has it report back here.
 - `/account <what you want>` connects, moves or changes an AI account. It never asks for a key in the chat.

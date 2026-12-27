@@ -10,6 +10,7 @@ Answer in their language. Pick the tab's short name and its folder yourself.
 2. A brief with several tasks: one tab per task, only for those that don't touch the same files. The others wait their turn.
 3. Make the session with `pi__sessions__session__make`: short name, `shared: true`, and a working folder of its own (its own copy of the repository if another session already works there).
 4. Send it its task with `pi__agent_to_agent__messages__send`. The message stands on its own: its name, this session's id, the expected result, the sources, the limits, the files it alone may change. It asks the tab:
+   - to find the right method, build the likeliest solution and try it at once; another one only if it fails, never several looked into beforehand;
    - to write "ready" to this session before starting (`send`, with `steer: true`);
    - to write again only for "done", "blocked", or a question for the person, with its options and its recommendation;
    - to end with a line saying its state: done, blocked, or waiting for the person.

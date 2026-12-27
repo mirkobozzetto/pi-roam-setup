@@ -1,0 +1,12 @@
+{
+	"name": "pi-roam-setup-ci",
+	"private": true,
+	"description": "The exact versions the checks on GitHub run with. Apart from the repository's own package.json: a clone Pi loads needs no node_modules.",
+	"devDependencies": {
+		"@biomejs/biome": "2.5.0",
+		"@earendil-works/pi-roam": "1.12.0",
+		"@testing-library/dom": "10.4.2",
+		"@types/node": "22.19.19",
+		"typescript": "7.0.2"
+	}
+}

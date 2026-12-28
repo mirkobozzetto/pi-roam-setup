@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.0]
+
+- Drag a project in the sidebar to put it where you want it: six dots show before its icon under the pointer, and a line
+  where it lands. The order is kept on this device, and the keys between projects follow it.
+- What is dragged, a tab, a session or a project, fades where it was.
+
 ## [0.13.2]
 
 - In the sidebar the ring alone says that a session is at work: Pi's six dots at the row's end go.

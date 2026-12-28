@@ -127,6 +127,72 @@ it("moves a tab by dragging it, never before the main one, and keeps the order",
 	clean();
 });
 
+it("moves a project by dragging it, with all that is in it, and keeps the order", async () => {
+	w = await world({ colorScheme: "dark" });
+	const { project: home, gate } = await garden();
+	const pear = await w.session(await w.project("Orchard"), "pear tree");
+	const workshop = await w.project("Workshop");
+	const bench = await w.session(workshop, "bench");
+	const { browser } = w;
+	const projects = (names: readonly string[]) =>
+		browser.wait(
+			`[...document.querySelectorAll("[data-coding-places] [data-coding-row]")].map((e) => e.textContent)
+				.filter((name) => ["Garden", "Orchard", "Workshop", "Barn"].includes(name)).join() === "${names.join()}"`,
+		);
+	const link = (id: string) => `document.querySelector('[data-coding-row="${id}"]')`;
+	const handle = (id: string) => browser.evaluate(`getComputedStyle(${link(id)}, "::before").content`);
+	await w.open(gate);
+	await projects(["Garden", "Orchard", "Workshop"]);
+	assert.equal(await handle(workshop), '""', "a project has a handle");
+	assert.notEqual(await handle(gate), '""', "a session has none");
+	const { x, y } = (await browser.evaluate(
+		`(({ x, y }) => ({ x, y }))(${link(workshop)}.getBoundingClientRect())`,
+	)) as Record<"x" | "y", number>;
+	await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 5, y: y + 5 });
+	await w.dragBefore("sidebar", workshop, home, () => shot("projects-dark"));
+	await projects(["Workshop", "Garden", "Orchard"]);
+	await browser.reload();
+	await projects(["Workshop", "Garden", "Orchard"]);
+	// A new one comes last, whatever its name.
+	const barn = await w.project("Barn");
+	await projects(["Workshop", "Garden", "Orchard", "Barn"]);
+	// The keys follow it.
+	await ready(gate);
+	await down();
+	await ready(pear);
+	await down();
+	await browser.wait(`${link(barn)}.matches("[aria-current]")`);
+	await down();
+	await current(bench);
+	clean();
+});
+
+it("drags a project by its handle, with the mouse itself", async () => {
+	w = await world();
+	const { gate } = await garden();
+	const workshop = await w.project("Workshop");
+	const { browser } = w;
+	await w.open(gate);
+	await onPage(`[data-coding-row="${workshop}"]`);
+	const line = `document.querySelector('[data-coding-row="${workshop}"]').parentElement`;
+	const { x, y } = (await browser.evaluate(`(({ x, y }) => ({ x, y }))(${line}.getBoundingClientRect())`)) as Record<
+		"x" | "y",
+		number
+	>;
+	const mouse = (type: string, at: number) =>
+		browser.call("Input.dispatchMouseEvent", { type, x: at, y: y + 16, button: "left", buttons: 1, clickCount: 1 });
+	await browser.evaluate(
+		`addEventListener("dragstart", (event) => { window.pulled = event.target.dataset.codingRow; })`,
+	);
+	// The browser's own drag stops there: headless, nothing would carry it on.
+	await browser.call("Input.setInterceptDrags", { enabled: true });
+	await mouse("mousePressed", x + 6);
+	for (const step of [10, 16, 24]) await mouse("mouseMoved", x + step);
+	await browser.wait(`window.pulled === "${workshop}"`);
+	await onPage("[data-dragged]");
+	clean();
+});
+
 it("goes back to the session last shown in each project, and opens a new window on it", async () => {
 	w = await world();
 	const { gate } = await garden();

@@ -183,11 +183,11 @@ export async function world(
 			while (((await store.workspace(session, context))?.archivedAt ?? 0) > 0 !== is)
 				await new Promise((done) => setTimeout(done, 50));
 		},
-		/** Drags `session` to just before `other`, in the tabs or in the sidebar; `held` runs before the drop. */
+		/** Drags a session, or a project in the sidebar, to just before `other`; `held` runs before the drop. */
 		dragBefore: async (
 			where: "tabs" | "sidebar",
-			session: SessionId,
-			other: SessionId,
+			session: WorkspaceId,
+			other: WorkspaceId,
 			held?: () => Promise<void>,
 		) => {
 			const mark = where === "tabs" ? "data-session-tab" : "data-coding-row";

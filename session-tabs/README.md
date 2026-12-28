@@ -32,6 +32,11 @@ session.
 - The sidebar shows the same logos before its sessions, a project's sessions in the tabs' order instead of the latest
   first, and takes the same drag. Dragged onto another project a session stays: Pi moves one with Move to project…, which
   first shows what the move changes. Dropped into a message, it is mentioned, as before.
+- A project takes the same drag in the sidebar, among those beside it: six dots show before its icon under the pointer, and
+  it goes with all that is in it. The order is kept on this device. A project not placed yet comes last, by name.
+
+  ![A project dragged above another, dark](docs/projects-dark.png)
+
 - A session waiting for your answer has a dot on its logo in the sidebar, and one at work the turning ring, whichever
   project they are in.
 - When the tabs don't fit, the row scrolls sideways and keeps the shown tab in sight.

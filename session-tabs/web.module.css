@@ -195,7 +195,36 @@
 	display: contents;
 }
 
-/* Where a dragged session lands. */
+/* A project's handle, six dots before its icon while the pointer is on its line: a part of its link, so it drags it. Its
+   content is there for a project that has others beside it alone (`useHandles` in sidebar.tsx). */
+@media (hover: hover) {
+	.sidebar [data-coding-row]::before {
+		--dot: calc(var(--semantic-dimension-size-icon) / 4);
+
+		background: radial-gradient(circle, currentcolor 1px, transparent 1.5px) center / var(--dot) var(--dot);
+		block-size: calc(3 * var(--dot));
+		color: var(--semantic-color-icon-secondary);
+		content: var(--handle);
+		cursor: grab;
+		inline-size: calc(2 * var(--dot));
+		inset-block-start: calc(50% - 1.5 * var(--dot));
+		inset-inline-start: calc(var(--rail-depth, 0) * var(--rail-step, 0px) + 1px);
+		opacity: 0;
+		position: absolute;
+		z-index: 1;
+	}
+
+	.sidebar :hover > [data-coding-row]::before {
+		opacity: 1;
+	}
+}
+
+/* What is being dragged, left behind. */
+[data-dragged] {
+	opacity: 0.4;
+}
+
+/* Where a dragged session or project lands. */
 .dropLine {
 	background: var(--semantic-color-background-fill-selected);
 	pointer-events: none;

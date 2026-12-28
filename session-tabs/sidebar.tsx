@@ -1,10 +1,10 @@
 // The sidebar's sessions as the tabs show them: their account's logo before the name, a project's in the tabs' order, and
-// a drag to reorder them, a dot on the logo of one that asks something, and a globe or a lock beside that of one on a local model. A project
+// a drag to reorder them and the projects, a dot on the logo of one that asks something, and a globe or a lock beside that of one on a local model. A project
 // with no other sessions has a chip for its folder. All of it is here: without `sidebar(host, self)` in web.tsx, the
 // sidebar is Pi's own.
 //
 // Pi's list is wrapped in place (`wrap.ts`) and drawn by Pi, over a model whose two answers change: how a session's row
-// starts, and the order of a level's sessions. Whatever is not shaped as in 1.12 leaves Pi's list as it is.
+// starts, and the order of a level's sessions and places. Whatever is not shaped as in 1.12 leaves Pi's list as it is.
 
 import {
 	contribute,
@@ -87,7 +87,7 @@ function isKnown(model: Partial<RailModel> | undefined): model is RailModel {
 
 /** Pi's own list over the changed model, in an element of no box that hears its drags. */
 function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentType<RailProps> }) {
-	const { projects, sessionsOf, movableWith, move } = usePlaces();
+	const { projects, sessionsOf, placesIn, movableWith, move } = usePlaces();
 	const asking = useAsking();
 	const [area, setArea] = useState<HTMLElement | null>(null);
 	const [local, setLocal] = useState<ReadonlySet<WorkspaceId>>(new Set());
@@ -99,10 +99,14 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 			...model,
 			level: (held) => {
 				const level = model.level(held);
-				if (!Array.isArray(level?.sessions) || !projects.some((each) => each.workspace === level.workspace))
-					return level;
+				if (!Array.isArray(level?.sessions) || !Array.isArray(level.places)) return level;
+				const inside = placesIn(level.workspace);
+				const placeOf = ({ workspace }: RailRow) =>
+					inside.includes(workspace) ? inside.indexOf(workspace) : inside.length;
+				const places = level.places.toSorted((a, b) => placeOf(a) - placeOf(b));
+				if (!projects.some((each) => each.workspace === level.workspace)) return { ...level, places };
 				const rank = (row: RailRow) => rankOf.get(row.workspace) ?? Number.MAX_SAFE_INTEGER;
-				return { ...level, sessions: level.sessions.toSorted((a, b) => rank(a) - rank(b)) };
+				return { ...level, places, sessions: level.sessions.toSorted((a, b) => rank(a) - rank(b)) };
 			},
 			look: (row) => {
 				const look = model.look(row);
@@ -117,10 +121,17 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 				};
 			},
 		};
-	}, [model, projects, sessionsOf, local]);
+	}, [model, projects, sessionsOf, placesIn, local]);
 	const sessionsUnder = ({ workspace }: RolePlaceRow) =>
 		projects.filter(({ path }) => path.some((step) => step.workspace === workspace)).flatMap(sessionsOf);
-	const line = useReorder(area, "y", rowAt, { movableWith, move });
+	const itemAt = (target: Element, among?: readonly WorkspaceId[]) => {
+		const item = rowAt(target, among);
+		// A project goes with all that is in it: a line lands under its last row, not under its name.
+		const whole = projects.some((each) => each.workspace === item?.place) ? item?.box.closest("li") : undefined;
+		return item && { ...item, box: whole ?? item.box };
+	};
+	const line = useReorder(area, "y", itemAt, { movableWith, move });
+	useHandles(projects.filter(({ workspace }) => (movableWith(workspace)?.length ?? 0) > 1));
 	return (
 		<div className={styles.sidebar} ref={setArea}>
 			<SidebarStays />
@@ -141,10 +152,36 @@ function isSession(row: RailRow): boolean {
 	return row.kind === "workspace" && row.workspaceKind === SessionWorkspace.name && row.presence.kind === "present";
 }
 
-function rowAt(target: Element) {
-	const link = target.closest("li")?.querySelector<HTMLElement>("[data-coding-row]");
-	const session = link?.dataset.codingRow as WorkspaceId | undefined;
-	return link && session ? { session, box: link.parentElement ?? link } : undefined;
+/** The row `target` is in: the closest one of `among`, else the closest at all. */
+function rowAt(target: Element, among: readonly WorkspaceId[] = []) {
+	const first = rowOf(target.closest("li"));
+	for (let row = first; row !== undefined; row = rowOf(row.item.parentElement?.closest("li")))
+		if (among.includes(row.place)) return row;
+	return first;
+}
+
+function rowOf(item: Element | null | undefined) {
+	const link = item?.querySelector<HTMLElement>("[data-coding-row]");
+	const place = link?.dataset.codingRow as WorkspaceId | undefined;
+	return item && link && place ? { place, box: link.parentElement ?? link, item } : undefined;
+}
+
+/**
+ * Turns on the handle of the projects that can be moved (`--handle` in web.module.css): drawn on Pi's own link, which is
+ * what the browser drags. A rule of its own, as a row comes and goes with its level; a sheet made here, as the page
+ * refuses a `<style>`.
+ */
+function useHandles(projects: readonly RolePlaceRow[]): void {
+	const links = projects.map(({ workspace }) => `[data-coding-row="${CSS.escape(workspace)}"]`).join();
+	useLayoutEffect(() => {
+		if (links === "") return;
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync(`${links} { --handle: ""; }`);
+		document.adoptedStyleSheets.push(sheet);
+		return () => {
+			document.adoptedStyleSheets = document.adoptedStyleSheets.filter((each) => each !== sheet);
+		};
+	}, [links]);
 }
 
 const Chip = () => <MemoryIcon data-local-project="" />;

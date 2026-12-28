@@ -272,5 +272,5 @@ function Tabs({
 function tabAt(target: Element) {
 	const tab = target.closest<HTMLElement>("[data-session-tab]");
 	const session = tab?.dataset.sessionTab as WorkspaceId | undefined;
-	return tab && session ? { session, box: tab } : undefined;
+	return tab && session ? { place: session, box: tab } : undefined;
 }

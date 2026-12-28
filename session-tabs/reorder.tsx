@@ -1,5 +1,5 @@
-// Dragging a session among its project's, in the tabs or in the sidebar: the browser's own drag of their links, so a drag
-// opens nothing, and Pi's drop of a sidebar row into a message works as before. A line shows where it lands.
+// Dragging a session among its project's, in the tabs or in the sidebar, or a project among those beside it: the
+// browser's own drag of their links, so a drag opens nothing, and Pi's drop of a sidebar row into a message works as before. A line shows where it lands.
 
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { createPortal } from "@earendil-works/pi-roam/v1/web";
@@ -8,20 +8,17 @@ import type { Places } from "./places.ts";
 import styles from "./web.module.css";
 
 type Moves = Pick<Places, "movableWith" | "move">;
-/** A session's element under the pointer: its id, and the box it is drawn in. */
-type Item = { readonly session: WorkspaceId; readonly box: Element };
+/** A session's or a project's element under the pointer: its id, and the box it is drawn in. */
+type Item = { readonly place: WorkspaceId; readonly box: Element };
+/** The element `target` belongs to: one of `among` if it is in one, else the closest. */
+type ItemAt = (target: Element, among?: readonly WorkspaceId[]) => Item | undefined;
 type Drop = { readonly side: "before" | "after"; readonly other: WorkspaceId; readonly line: DOMRect };
 
 /**
- * Lets the sessions inside `area` be reordered along `axis`; `itemAt` finds the one an element belongs to. Answers the
+ * Lets the sessions and projects inside `area` be reordered along `axis`; `itemAt` finds the one an element belongs to. Answers the
  * line to draw. Listens on the element itself: React's events would come from the menus drawn elsewhere too.
  */
-export function useReorder(
-	area: HTMLElement | null,
-	axis: "x" | "y",
-	itemAt: (target: Element) => Item | undefined,
-	moves: Moves,
-): ReactNode {
+export function useReorder(area: HTMLElement | null, axis: "x" | "y", itemAt: ItemAt, moves: Moves): ReactNode {
 	const [line, setLine] = useState<DOMRect>();
 	const latest = useRef({ itemAt, moves });
 	useEffect(() => {
@@ -35,20 +32,23 @@ export function useReorder(
 			drop = next;
 			setLine(next?.line);
 		};
-		const found = (event: DragEvent) =>
-			event.target instanceof Element ? latest.current.itemAt(event.target) : undefined;
+		let faded: Element | undefined;
+		const found = (event: DragEvent, among?: readonly WorkspaceId[]) =>
+			event.target instanceof Element ? latest.current.itemAt(event.target, among) : undefined;
 		const start = (event: DragEvent) => {
-			const session = found(event)?.session;
-			dragged = session && latest.current.moves.movableWith(session) ? session : undefined;
+			const item = found(event);
+			dragged = item && latest.current.moves.movableWith(item.place) ? item.place : undefined;
+			if (item === undefined || dragged === undefined) return;
+			faded = item.box;
+			// Once the browser took its picture of what is dragged.
+			requestAnimationFrame(() => faded?.setAttribute("data-dragged", ""));
 		};
 		const over = (event: DragEvent) => {
 			if (dragged === undefined || event.dataTransfer === null) return;
-			const item = found(event);
+			const among = latest.current.moves.movableWith(dragged) ?? [];
+			const item = found(event, among);
 			// Between two items the last aim holds; over one it can't stand beside there is none.
-			if (item !== undefined) {
-				const among = latest.current.moves.movableWith(dragged)?.includes(item.session);
-				aim(among ? dropBeside(item, axis, event) : undefined);
-			}
+			if (item !== undefined) aim(among.includes(item.place) ? dropBeside(item, axis, event) : undefined);
 			if (drop === undefined) return;
 			event.preventDefault();
 			event.dataTransfer.dropEffect = event.dataTransfer.effectAllowed === "copy" ? "copy" : "move";
@@ -58,6 +58,8 @@ export function useReorder(
 		};
 		const end = () => {
 			dragged = undefined;
+			faded?.removeAttribute("data-dragged");
+			faded = undefined;
 			aim(undefined);
 		};
 		const dropped = (event: DragEvent) => {
@@ -72,6 +74,7 @@ export function useReorder(
 		area.addEventListener("drop", dropped);
 		area.addEventListener("dragend", end);
 		return () => {
+			faded?.removeAttribute("data-dragged");
 			area.removeEventListener("dragstart", start);
 			area.removeEventListener("dragover", over);
 			area.removeEventListener("dragleave", leave);
@@ -89,12 +92,12 @@ export function useReorder(
 
 const LINE_PX = 2;
 
-function dropBeside({ session, box }: Item, axis: "x" | "y", { clientX, clientY }: DragEvent): Drop {
+function dropBeside({ place, box }: Item, axis: "x" | "y", { clientX, clientY }: DragEvent): Drop {
 	const { left, top, right, bottom, width, height } = box.getBoundingClientRect();
 	const after = axis === "x" ? clientX > left + width / 2 : clientY > top + height / 2;
 	const line =
 		axis === "x"
 			? new DOMRect((after ? right : left) - LINE_PX / 2, top, LINE_PX, height)
 			: new DOMRect(left, (after ? bottom : top) - LINE_PX / 2, width, LINE_PX);
-	return { side: after ? "after" : "before", other: session, line };
+	return { side: after ? "after" : "before", other: place, line };
 }

@@ -5,7 +5,6 @@
 
 import {
 	arr,
-	compareNames,
 	type KindName,
 	map,
 	nul,
@@ -30,7 +29,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { useMemo } from "react";
-import { byOrder, isMain } from "./order.ts";
+import { byOrder, byPath, isMain, type PlaceOrder } from "./order.ts";
 
 const web = plugin("mirko.session-tabs");
 
@@ -45,6 +44,12 @@ export const LastSession = web.pageSlot<WorkspaceId | null>("last-session", {
 
 /** The order a person gave each project's sessions on this device; one it doesn't name, a new one, comes after. */
 const Order = web.pageSlot<Readonly<Record<string, readonly WorkspaceId[]>>>("order", {
+	initial: {},
+	stored: { version: 1, schema: map(arr(WorkspaceId)) },
+});
+
+/** The order a person gave the projects inside each place on this device; a new one comes after. */
+const ProjectOrder = web.pageSlot<PlaceOrder>("project-order", {
 	initial: {},
 	stored: { version: 1, schema: map(arr(WorkspaceId)) },
 });
@@ -81,10 +86,15 @@ export type Places = {
 	readonly questions: boolean;
 	/** Where a return to a project leads: the session it was left on, else its main or first one, else its page. */
 	readonly returnTo: (project: RolePlaceRow) => WorkspaceId;
-	/** The sessions `session` can be moved among, itself one of them: its project's but the main one. */
-	readonly movableWith: (session: WorkspaceId) => readonly WorkspaceId[] | undefined;
-	/** Puts `session` right before or after `other`, one of those. */
-	readonly move: (session: WorkspaceId, side: "before" | "after", other: WorkspaceId) => void;
+	/** The places inside `parent` that aren't sessions, projects most of them, in the sidebar's order. */
+	readonly placesIn: (parent: WorkspaceId) => readonly WorkspaceId[];
+	/**
+	 * What a session or a project can be moved among, itself one of them: its project's sessions but the main one, or the
+	 * places beside it.
+	 */
+	readonly movableWith: (place: WorkspaceId) => readonly WorkspaceId[] | undefined;
+	/** Puts a session or a project right before or after `other`, one of those. */
+	readonly move: (place: WorkspaceId, side: "before" | "after", other: WorkspaceId) => void;
 };
 
 const EVERY_PLACE = {};
@@ -100,9 +110,16 @@ export function usePlaces(): Places {
 	const rows = list.kind === "ready" ? list.rows : undefined;
 	const [closing] = usePageSlot(ClosingTabs);
 	const [order, setOrder] = usePageSlot(Order);
+	const [projectOrder, setProjectOrder] = usePageSlot(ProjectOrder);
 	const route = useRoute();
 	const all = useMemo(() => {
-		const projects = (rows ?? []).filter((row) => row.kind === Project.name).sort(byPath);
+		const places = (rows ?? []).filter((row) => row.kind !== SessionWorkspace.name).sort(byPath(projectOrder));
+		const projects = places.filter((row) => row.kind === Project.name);
+		const inside = new Map<WorkspaceId, WorkspaceId[]>();
+		for (const { workspace, path } of places) {
+			const parent = path.at(-2)?.workspace;
+			if (parent !== undefined) inside.set(parent, [...(inside.get(parent) ?? []), workspace]);
+		}
 		const sessions = new Map<WorkspaceId, RolePlaceRow[]>(projects.map((row) => [row.workspace, []]));
 		for (const row of rows ?? []) {
 			const parent = row.path.at(-2)?.workspace;
@@ -113,9 +130,10 @@ export function usePlaces(): Places {
 		return {
 			projects,
 			sessionsOf: (project: RolePlaceRow) => sessions.get(project.workspace) ?? [],
+			placesIn: (parent: WorkspaceId) => inside.get(parent) ?? [],
 			live: rows && new Set(rows.map((row) => row.workspace)),
 		};
-	}, [rows, closing, order]);
+	}, [rows, closing, order, projectOrder]);
 	const shown = route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
 	const project = all.projects.find(
 		(each) => each.workspace === shown || all.sessionsOf(each).some((session) => session.workspace === shown),
@@ -129,18 +147,24 @@ export function usePlaces(): Places {
 	};
 	const projectOf = (session: WorkspaceId) =>
 		all.projects.find((each) => all.sessionsOf(each).some((row) => row.workspace === session));
-	const movableWith = (session: WorkspaceId) => {
-		const home = projectOf(session);
+	const parentOf = (project: WorkspaceId) =>
+		all.projects.find((each) => each.workspace === project)?.path.at(-2)?.workspace;
+	const movableWith = (place: WorkspaceId) => {
+		const parent = parentOf(place);
+		if (parent !== undefined) return all.placesIn(parent);
+		const home = projectOf(place);
 		const ids = home && all.sessionsOf(home).flatMap((row) => (isMain(row) ? [] : row.workspace));
-		return ids?.includes(session) ? ids : undefined;
+		return ids?.includes(place) ? ids : undefined;
 	};
-	const move = (session: WorkspaceId, side: "before" | "after", other: WorkspaceId) => {
-		const home = projectOf(session);
-		const others = movableWith(session)?.filter((each) => each !== session);
+	const move = (place: WorkspaceId, side: "before" | "after", other: WorkspaceId) => {
+		const others = movableWith(place)?.filter((each) => each !== place);
 		const beside = others?.indexOf(other) ?? -1;
-		if (home === undefined || others === undefined || beside === -1) return;
-		const next = others.toSpliced(beside + (side === "after" ? 1 : 0), 0, session);
-		setOrder((now) => ({ ...now, [home.workspace]: next }));
+		if (others === undefined || beside === -1) return;
+		const next = others.toSpliced(beside + (side === "after" ? 1 : 0), 0, place);
+		const parent = parentOf(place);
+		const home = projectOf(place);
+		if (parent !== undefined) setProjectOrder((now) => ({ ...now, [parent]: next }));
+		else if (home !== undefined) setOrder((now) => ({ ...now, [home.workspace]: next }));
 	};
 	const things = useHeld(
 		ThingsList,
@@ -180,14 +204,4 @@ export function usePlaces(): Places {
 		movableWith,
 		move,
 	};
-}
-
-/** The sidebar's order: by name at each level, a project before those inside it. */
-function byPath(a: RolePlaceRow, b: RolePlaceRow): number {
-	for (const [level, step] of a.path.entries()) {
-		const other = b.path[level];
-		if (other === undefined) return 1;
-		if (step.workspace !== other.workspace) return compareNames(step, other);
-	}
-	return a.path.length - b.path.length;
 }

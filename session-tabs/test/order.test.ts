@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { byOrder, isMain } from "../order.ts";
+import { byOrder, byPath, isMain } from "../order.ts";
 
 const row = (id: string, name: string) => ({ workspace: id as WorkspaceId, name });
 const sorted = (rows: ReturnType<typeof row>[], order: string[] = []) =>
@@ -26,4 +26,20 @@ it("puts the main session first, then the oldest first", () => {
 it("follows the order a person gave, a new session last and the main one still first", () => {
 	const rows = [row("1", "Gate"), row("2", "Seeds"), row("3", "Pond"), row("4", "Garden main"), row("5", "New")];
 	assert.deepEqual(sorted(rows, ["3", "1", "2", "4"]), ["Garden main", "Pond", "Gate", "Seeds", "New"]);
+});
+
+it("puts the projects in the order a person gave, the others after by name, each before those inside it", () => {
+	const at = (...names: string[]) => ({
+		path: ["Pi", ...names].map((name) => ({ workspace: name as WorkspaceId, name })),
+	});
+	const rows = [at("A"), at("C", "Y"), at("B"), at("C"), at("C", "X"), at("D")];
+	const names = (order: Record<string, string[]>) =>
+		rows.toSorted(byPath(order as never)).map(({ path }) =>
+			path
+				.slice(1)
+				.map(({ name }) => name)
+				.join("/"),
+		);
+	assert.deepEqual(names({}), ["A", "B", "C", "C/X", "C/Y", "D"]);
+	assert.deepEqual(names({ Pi: ["C", "B"], C: ["Y"] }), ["C", "C/Y", "C/X", "B", "A", "D"]);
 });

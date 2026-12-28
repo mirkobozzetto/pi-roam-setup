@@ -91,7 +91,15 @@ async function slowModel(answer: string): Promise<string> {
 		const send = (type: string, data: object) =>
 			response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
 		const usage = { input_tokens: 1, output_tokens: 1 };
-		const message = { id: "m", type: "message", role: "assistant", model: "m", content: [], stop_reason: null, usage };
+		const message = {
+			id: "m",
+			type: "message",
+			role: "assistant",
+			model: "m",
+			content: [],
+			stop_reason: null,
+			usage,
+		};
 		send("message_start", { message });
 		send("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
 		for (const text of answer.match(/[\s\S]{1,5}/g) ?? []) {
@@ -148,7 +156,10 @@ const WATCH = `(() => {
 
 it("keeps each written word in its place while the answer is written", async () => {
 	// A title and a paragraph of several lines: where a "balanced" or "pretty" wrap would move the lines.
-	const written = ANSWER.replace("What is left", `What is left ${LONG}`).replace("The wood", `${LONG} ${LONG} ${LONG} The wood`);
+	const written = ANSWER.replace("What is left", `What is left ${LONG}`).replace(
+		"The wood",
+		`${LONG} ${LONG} ${LONG} The wood`,
+	);
 	w = await world({ plugins: [ROOT] });
 	const { browser } = w;
 	const baseUrl = await slowModel(written);

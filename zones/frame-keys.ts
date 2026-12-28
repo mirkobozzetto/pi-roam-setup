@@ -37,7 +37,10 @@ const FORWARDER = `(() => {
 
 /** Has the widget in `frame` pass its pane keys on, once; a frame that is no widget ignores it. */
 export function passKeys(frame: HTMLIFrameElement): void {
-	frame.contentWindow?.postMessage({ channel: "pi.html-widgets", kind: "run", id: KEYS_CHANNEL, code: FORWARDER }, "*");
+	frame.contentWindow?.postMessage(
+		{ channel: "pi.html-widgets", kind: "run", id: KEYS_CHANNEL, code: FORWARDER },
+		"*",
+	);
 }
 
 /** The key `data` tells, if it is one of ours. */

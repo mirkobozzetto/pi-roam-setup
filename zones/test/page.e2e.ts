@@ -28,7 +28,8 @@ const zoom = async () => {
 };
 const focused = `document.querySelector("[data-pane-group][data-focused] [data-pane-body]")?.dataset.pane`;
 const onChat = (is = true) => w.browser.wait(`(${focused} === "transcript") === ${is}`);
-const zoomed = (is = true) => w.browser.wait(`(document.querySelector("[data-pane-group][data-zoomed]") !== null) === ${is}`);
+const zoomed = (is = true) =>
+	w.browser.wait(`(document.querySelector("[data-pane-group][data-zoomed]") !== null) === ${is}`);
 const groups = (many: number) =>
 	w.browser.wait(`[...document.querySelectorAll("[data-pane-group]")].length === ${many}`);
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.0]
+
+- A session on a local model is outlined in its tab and in the sidebar, red while it is private and green while it is not,
+  with its model's logo. A project with no other sessions has a chip in its folder's place.
+
 ## [0.11.0]
 
 - A session that asks something has a dot on its logo in the sidebar, whatever its project, and its tab's question mark takes the

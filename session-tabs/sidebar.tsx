@@ -1,5 +1,7 @@
 // The sidebar's sessions as the tabs show them: their account's logo before the name, a project's in the tabs' order, and
-// a drag to reorder them, and a dot on the logo of one that asks something. All of it is here: without `sidebar(host, self)` in web.tsx, the sidebar is Pi's own.
+// a drag to reorder them, a dot on the logo of one that asks something, and the outline of one on a local model. A project
+// with no other sessions has a chip for its folder. All of it is here: without `sidebar(host, self)` in web.tsx, the
+// sidebar is Pi's own.
 //
 // Pi's list is wrapped in place (`wrap.ts`) and drawn by Pi, over a model whose two answers change: how a session's row
 // starts, and the order of a level's sessions. Whatever is not shaped as in 1.12 leaves Pi's list as it is.
@@ -9,14 +11,15 @@ import {
 	type FacetHost,
 	type FacetSelf,
 	type PiRoamPrincipal,
+	type RolePlaceRow,
 	type WorkspaceId,
 	type Writable,
 } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { Components, pageHold, useMessages, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import { Components, MemoryIcon, pageHold, useMessages, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, type RailRow, RailView } from "@earendil-works/pi-roam/v1/web/coding";
-import { type ComponentType, createContext, use, useLayoutEffect, useMemo, useState } from "react";
-import { AccountLogo, useAccount, useProviders } from "./account.tsx";
+import { type ComponentType, createContext, type ReactNode, use, useLayoutEffect, useMemo, useState } from "react";
+import { AccountLogo, isLocal, type Privacy, useAccount, usePrivacy, useProviders } from "./account.tsx";
 import { useAsking } from "./asks.ts";
 import { messages } from "./messages.ts";
 import { usePlaces } from "./places.ts";
@@ -78,6 +81,7 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 	const { projects, sessionsOf, movableWith, move } = usePlaces();
 	const asking = useAsking();
 	const [area, setArea] = useState<HTMLElement | null>(null);
+	const [local, setLocal] = useState<ReadonlySet<WorkspaceId>>(new Set());
 	const arranged = useMemo((): RailModel => {
 		const rankOf = new Map<WorkspaceId, number>();
 		for (const project of projects)
@@ -93,6 +97,8 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 			},
 			look: (row) => {
 				const look = model.look(row);
+				if (local.has(row.workspace) && row.kind === "workspace")
+					return { ...look, icon: { kind: "kind", component: Chip } };
 				if (!isSession(row)) return look;
 				// Its fold, where it has one, keeps its place: the logo at rest, the chevron on hover, as a project's icon.
 				return {
@@ -102,7 +108,9 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 				};
 			},
 		};
-	}, [model, projects, sessionsOf]);
+	}, [model, projects, sessionsOf, local]);
+	const sessionsUnder = ({ workspace }: RolePlaceRow) =>
+		projects.filter(({ path }) => path.some((step) => step.workspace === workspace)).flatMap(sessionsOf);
 	const line = useReorder(area, "y", rowAt, { movableWith, move });
 	return (
 		<div className={styles.sidebar} ref={setArea}>
@@ -110,6 +118,11 @@ function Arranged({ model, BuiltIn }: RailProps & { readonly BuiltIn: ComponentT
 			<Asking value={asking}>
 				<BuiltIn model={arranged} />
 			</Asking>
+			{projects.map((project) => (
+				<IfAllLocal key={project.workspace} sessions={sessionsUnder(project)}>
+					<LocalProject project={project.workspace} setLocal={setLocal} />
+				</IfAllLocal>
+			))}
 			{line}
 		</div>
 	);
@@ -125,17 +138,78 @@ function rowAt(target: Element) {
 	return link && session ? { session, box: link.parentElement ?? link } : undefined;
 }
 
+const Chip = () => <MemoryIcon data-local-project="" />;
+
+/** `children` where there are sessions, all on local models: asked one at a time, the first that isn't ends it. */
+function IfAllLocal({
+	sessions: [first, ...others],
+	children,
+}: {
+	readonly sessions: readonly RolePlaceRow[];
+	readonly children: ReactNode;
+}) {
+	return first === undefined ? null : (
+		<IfLocal key={first.workspace} session={first}>
+			{others.length === 0 ? children : <IfAllLocal sessions={others}>{children}</IfAllLocal>}
+		</IfLocal>
+	);
+}
+
+function IfLocal({ session, children }: { readonly session: RolePlaceRow; readonly children: ReactNode }) {
+	const place = session.path.at(-2)?.workspace ?? session.workspace;
+	return isLocal(useAccount(session.workspace, useProviders(place)).account) ? children : null;
+}
+
+/** Says, while drawn, that `project` has local sessions only: its row's icon is chosen above, where Pi asks for it. */
+function LocalProject({
+	project,
+	setLocal,
+}: {
+	readonly project: WorkspaceId;
+	readonly setLocal: (change: (now: ReadonlySet<WorkspaceId>) => ReadonlySet<WorkspaceId>) => void;
+}) {
+	useLayoutEffect(() => {
+		setLocal((now) => new Set(now).add(project));
+		return () => setLocal((now) => new Set([...now].filter((each) => each !== project)));
+	}, [project, setLocal]);
+	return null;
+}
+
+/** Marks the whole line it is drawn in, which is Pi's: on the element itself, so that no `:has()` looks for it. */
+function LineMark({ privacy }: { readonly privacy: Privacy }) {
+	const { t } = useMessages(messages);
+	const words = t(privacy);
+	const [at, setAt] = useState<HTMLElement | null>(null);
+	useLayoutEffect(() => {
+		const line = at === null ? undefined : rowAt(at)?.box;
+		if (!(line instanceof HTMLElement)) return;
+		line.dataset.privacy = privacy;
+		line.title = words;
+		return () => {
+			delete line.dataset.privacy;
+			line.removeAttribute("title");
+		};
+	}, [at, privacy, words]);
+	return <span hidden ref={setAt} />;
+}
+
 function SessionLogo({ row }: { readonly row: RailRow }) {
 	const place = row.path.at(-2) ?? row.workspace;
 	const { account } = useAccount(row.workspace, useProviders(place));
 	const { t } = useMessages(messages);
 	const asks = use(Asking).has(row.workspace);
+	const privacy = usePrivacy(row.workspace, account);
 	const logo = <AccountLogo account={account} />;
-	return asks ? (
-		<span aria-label={t("asks")} className={styles.asking} data-sidebar-asks={row.workspace} role="img">
-			{logo}
-		</span>
-	) : (
-		logo
+	return (
+		<>
+			{asks ? (
+				<span aria-label={t("asks")} className={styles.asking} data-sidebar-asks={row.workspace} role="img">
+					{logo}
+				</span>
+			) : (
+				logo
+			)}
+			{privacy === undefined ? null : <LineMark privacy={privacy} />}
+		</>
 	);
 }

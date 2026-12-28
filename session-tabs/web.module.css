@@ -92,6 +92,30 @@
 	color: #d97757;
 }
 
+.logo > svg {
+	block-size: var(--logo-size);
+	inline-size: var(--logo-size);
+}
+
+/* A session on a local model, in its tab and on its line of the sidebar: red while it is private, green while it is not.
+   Inside the box, which it doesn't move, and a shadow: the outline is the keyboard's focus. */
+[data-privacy] {
+	--privacy: var(--semantic-color-border-positive);
+}
+
+[data-privacy="private"] {
+	--privacy: var(--semantic-color-border-negative);
+}
+
+.tab[data-privacy],
+.sidebar [data-privacy] {
+	box-shadow: inset 0 0 0 var(--semantic-dimension-border-width-default) var(--privacy);
+}
+
+.privacy {
+	color: var(--privacy);
+}
+
 /* In the sidebar: a session that asks something, whichever project's. */
 .asking {
 	display: inline-flex;

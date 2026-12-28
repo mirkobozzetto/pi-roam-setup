@@ -16,13 +16,14 @@ import {
 	ThingsList,
 	until,
 	uuidv7,
+	Workspace,
 	type WorkspaceId,
 	withTicks,
 } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { WidgetKind } from "@earendil-works/pi-roam/v1/html-widgets";
-import { builtInKindOf, type ProviderId } from "@earendil-works/pi-roam/v1/providers";
+import { builtInKindOf, CompatibleKind, type ProviderId } from "@earendil-works/pi-roam/v1/providers";
 import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
 import { AgentConversation, AgentKind, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
@@ -44,7 +45,10 @@ export const SHOTS = join(process.env.SHOTS_DIR ?? tmpdir(), "session-tabs");
 
 /** The accounts a session may show, each with one of its models. */
 const ACCOUNTS = { anthropic: "claude-opus-5-6", openai: "gpt-5.5", xai: "grok-4.6" } as const;
-export type AccountName = keyof typeof ACCOUNTS;
+/** The models of the one compatible endpoint, a server that is not there. */
+const LOCAL = { qwen: "qwen3:8b", mistral: "mistral-small3.2", house: "house-writer:7b" } as const;
+export type AccountName = keyof typeof ACCOUNTS | keyof typeof LOCAL;
+const isLocal = (name: AccountName): name is keyof typeof LOCAL => name in LOCAL;
 
 export type World = Awaited<ReturnType<typeof world>>;
 
@@ -75,7 +79,16 @@ export async function world(
 	const asPerson = async <T>(fn: (ctx: Ctx<PiRoamPrincipal>) => Promise<T>) =>
 		(await server.client(page.as, context)).root(fn, context);
 	const entries = Object.keys(ACCOUNTS).map((name) => [name, { apiKey: "made-up" }]);
-	await writeFile(join(server.dataDir, "models.json"), JSON.stringify({ providers: Object.fromEntries(entries) }));
+	const local = {
+		baseUrl: "http://127.0.0.1:9/v1",
+		api: "openai-completions",
+		apiKey: "made-up",
+		models: Object.values(LOCAL).map((id) => ({ id })),
+	};
+	await writeFile(
+		join(server.dataDir, "models.json"),
+		JSON.stringify({ providers: { ...Object.fromEntries(entries), "this-mac": local } }),
+	);
 
 	// Pi gives two of the plugin's keys to commands of its own: this file takes them back, as the README says to.
 	await copyFile(join(ROOT, "../setup/keybindings.json"), join(server.dataDir, "keybindings.json"));
@@ -83,10 +96,11 @@ export async function world(
 	/** The model of account `name`, once its entry was read. */
 	const modelOf = (name: AccountName) =>
 		asPerson(async (ctx) => {
-			const kind = builtInKindOf(name)!;
+			const kind = isLocal(name) ? CompatibleKind : builtInKindOf(name)!;
 			const things = await ctx.get(ThingsList, { workspace: PI_WORKSPACE, kind: kind.name, from: "here" });
 			const { rows } = await until(things.list, (list) => list.rows.length > 0, within(`the account ${name}`, ctx));
-			return { provider: rows[0]!.thing as ProviderId, model: ids.model(ACCOUNTS[name]), thinking: "high" } as const;
+			const model = ids.model(isLocal(name) ? LOCAL[name] : ACCOUNTS[name]);
+			return { provider: rows[0]!.thing as ProviderId, model, thinking: "high" } as const;
 		});
 	const choose = (session: SessionId, model: ModelChoice) =>
 		asPerson(async (ctx) => {
@@ -152,6 +166,12 @@ export async function world(
 		},
 		/** Puts `session`'s conversation on `account`'s model. */
 		show: async (session: SessionId, account: AccountName) => choose(session, await modelOf(account)),
+		/** Makes `workspace` Private or not, as the switch of its Share does. */
+		setPrivate: (workspace: WorkspaceId, isPrivate: boolean) =>
+			asPerson(async (ctx) => {
+				const place = await ctx.get(Workspace, { workspace });
+				await withTicks(place, "share")!.setPrivate({ private: isPrivate }, ctx);
+			}),
 		/** Makes a board, a widget living in `workspace` itself. */
 		board: (workspace: WorkspaceId, name: string, html: string) =>
 			asServer(async (ctx) =>

@@ -175,6 +175,57 @@ it("shows the conversation alone and brings the rest back", async () => {
 	clean();
 });
 
+/** The mark of a session's tab and of its row in the sidebar: its outline's word, its icon's words and its logo. */
+const marked = (session: SessionId, privacy: "private" | "public" | undefined, logo: string) =>
+	w.browser.wait(`(() => {
+		const tab = document.querySelector('[data-session-tab="${session}"]');
+		const line = document.querySelector('[data-coding-row="${session}"]')?.parentElement;
+		return [tab, line].every((each) =>
+			each?.dataset.privacy === ${JSON.stringify(privacy)}
+			&& (getComputedStyle(each).boxShadow !== "none") === ${privacy !== undefined}
+			&& each.querySelector("[data-provider-mark]")?.dataset.providerMark === "${logo}")
+			&& tab.querySelector("[data-session-mark=private],[data-session-mark=public]")?.dataset.sessionMark === ${JSON.stringify(privacy)};
+	})()`);
+/** Whether the sidebar's row of `project` has the chip in its folder's place. */
+const chip = (project: string, is: boolean) =>
+	w.browser.wait(
+		`(document.querySelector('[data-coding-fold="${project}"]')?.querySelector("[data-local-project]") !== null) === ${is}`,
+	);
+
+it("outlines a session on a local model by its own Private switch, with its model's logo", async () => {
+	w = await world();
+	const { project: clouds } = await garden();
+	const project = await w.project("Greenhouse");
+	const shared = await w.session(project, "tomatoes", "qwen");
+	const closed = await w.session(project, "diary", "mistral");
+	const labels = await w.session(project, "labels", "house");
+	await w.setPrivate(closed, true);
+	await w.open(shared);
+	await ready(shared);
+	await marked(shared, "public", "qwen");
+	await marked(closed, "private", "mistral");
+	await marked(labels, "public", "ai");
+	await chip(project, true);
+	await chip(clouds, false);
+	await shot("local");
+	await w.setPrivate(closed, false);
+	await marked(closed, "public", "mistral");
+	await w.setPrivate(shared, true);
+	await marked(shared, "private", "qwen");
+	// The logo follows the model; on another account there is no mark left, Private or not.
+	await w.show(shared, "house");
+	await marked(shared, "private", "ai");
+	await w.show(shared, "anthropic");
+	await marked(shared, undefined, "anthropic");
+	await chip(project, false);
+	await w.show(shared, "qwen");
+	await chip(project, true);
+	const cloud = await w.session(project, "accounts", "openai");
+	await marked(cloud, undefined, "openai");
+	await chip(project, false);
+	clean();
+});
+
 const STEP =
 	"Work along the grain with a soft cloth, wipe off what the wood has not taken after ten minutes, and let it dry in the shade before the next coat.";
 const BOARD = `<!doctype html><style>

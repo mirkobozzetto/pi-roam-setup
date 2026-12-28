@@ -1,11 +1,12 @@
-// One tab: its model provider's logo, its session's name, what the session is doing, and on hover the model and account.
+// One tab: its model provider's logo, its session's name, whether it is private where its model is local, what the session
+// is doing, and on hover the model and account.
 // The models' names are read only while the tooltip is open.
 
 import { Tooltip } from "@earendil-works/elanor-react";
 import type { ThingListRow, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { messages as sessionsMessages } from "@earendil-works/pi-roam/v1/sessions";
-import { ErrorIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { ErrorIcon, LockIcon, PublicIcon, useLinks, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { shownChoice, useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import {
 	markOf,
@@ -15,7 +16,7 @@ import {
 	useFailureWords,
 } from "@earendil-works/pi-roam/v1/web/sessions";
 import { memo } from "react";
-import { AccountLogo, useAccount } from "./account.tsx";
+import { AccountLogo, type Privacy, useAccount, usePrivacy } from "./account.tsx";
 import { messages } from "./messages.ts";
 import styles from "./web.module.css";
 import { WorkingDots } from "./working-dots.tsx";
@@ -48,6 +49,7 @@ export const SessionTab = memo(function SessionTab({
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	const { choice, account } = useAccount(session, providers);
+	const privacy = usePrivacy(session, account);
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger
@@ -56,12 +58,23 @@ export const SessionTab = memo(function SessionTab({
 					<a
 						aria-current={shown ? "page" : undefined}
 						className={styles.tab}
+						data-privacy={privacy}
 						data-session-tab={session}
 						draggable={movable}
 						href={links.href({ kind: "workspace", workspace: session })}
 					>
 						<AccountLogo account={account} />
 						<span className={styles.name}>{name || t("unnamed")}</span>
+						{privacy === undefined ? null : (
+							<span
+								aria-label={t(privacy)}
+								className={`${styles.mark} ${styles.privacy}`}
+								data-session-mark={privacy}
+								role="img"
+							>
+								{privacy === "private" ? <LockIcon /> : <PublicIcon />}
+							</span>
+						)}
 						<Marks asks={asks} status={status} />
 					</a>
 				}
@@ -74,6 +87,7 @@ export const SessionTab = memo(function SessionTab({
 							asks={asks}
 							choice={choice}
 							name={name}
+							privacy={privacy}
 							session={session}
 							status={status}
 						/>
@@ -125,7 +139,7 @@ function Marks({ status, asks }: Pick<TabProps, "status" | "asks">) {
 	);
 }
 
-/** The tooltip's lines: the name whole, the model and its account, what the session is doing. */
+/** The tooltip's lines: the name whole, the model and its account, private or public if local, what the session is doing. */
 function Hint({
 	session,
 	name,
@@ -133,7 +147,9 @@ function Hint({
 	account,
 	status,
 	asks,
+	privacy,
 }: Pick<TabProps, "session" | "name" | "status" | "asks"> & {
+	readonly privacy: Privacy | undefined;
 	readonly choice: ModelChoice | undefined;
 	readonly account: string | undefined;
 }) {
@@ -148,6 +164,7 @@ function Hint({
 		const model = shownChoice(models.kind === "ready" ? models.rows : undefined, choice).name;
 		lines.push(account === undefined ? model : `${model} · ${account}`);
 	}
+	if (privacy !== undefined) lines.push(t(privacy));
 	if (state === "working") lines.push(say("markWorking"));
 	if (state === "failed") lines.push(why === undefined ? say("markFailed") : say("markFailedWhy", why));
 	if (asks) lines.push(t("asks"));

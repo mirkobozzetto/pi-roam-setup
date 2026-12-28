@@ -24,7 +24,7 @@ All twelve come on. Each switches off alone on the Plugins page, or with `pi-roa
 
 | Plugin | What it does | Its name in Pi |
 | --- | --- | --- |
-| [Session tabs](session-tabs/README.md) | A project's sessions as a row of tabs, with their model's logo and what they are doing. Keys to walk through them, close and reopen, and a full view of the conversation. | `mirko.session-tabs` |
+| [Session tabs](session-tabs/README.md) | A project's sessions as a row of tabs, with their model's logo and what they are doing, those on a local model outlined as private or public. Keys to walk through them, close and reopen, and a full view of the conversation. | `mirko.session-tabs` |
 | [Chat images](chat-images/README.md) | The pictures attached to a message as thumbnails, in place of their file chip. | `mirko.chat-images` |
 | [Free answer](free-answer/README.md) | A field for your own words under the choices of a question an agent asks. | `mirko.free-answer` |
 | [Account switch](account-switch/README.md) | An account button beside the model picker, whose list then holds that account's models only. | `mirko.account-switch` |

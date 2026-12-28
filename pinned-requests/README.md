@@ -3,16 +3,18 @@
 Keeps an open request of the shown conversation (a question, an access, a sign-in, a thing to make) just above the
 message box while its card is out of sight, to answer it there. For Pi Roam 1.12.
 
-![A question folded above the message box](docs/folded-light.png)
+![A question above the message box](docs/open-light.png)
 
-![The same question unfolded](docs/unfolded-light.png)
+![In dark](docs/open-dark.png)
+
+![The same question folded](docs/folded-light.png)
 
 ![On a phone, dark](docs/folded-phone-dark.png)
 
 - It shows only while the conversation's own card is out of sight, and goes once the request is answered, declined,
   withdrawn or expired.
-- A tall one is folded to a line: its words, and Answer (or Review, which opens Pi's sheet). Unfolded, it is Pi's own
-  card, in at most a third of the window.
+- A question shows whole, as Pi's own card, in at most half of the window; the arrow folds it to a line. On a phone a tall
+  one starts folded. So does what is answered in a sheet: its words, and Review, which opens the sheet.
 - Several: the oldest first, with "1 of 3" and a button to the next.
 - What is typed in a question goes along between the two cards. Its words lead back to the card in the conversation.
 

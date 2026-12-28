@@ -64,3 +64,12 @@
 .look [data-transcript-markdown] li::marker {
 	color: var(--semantic-color-text-link);
 }
+
+/*
+ * A code block written word by word: where scroll bars always show, WebKit keeps the height the block had before its bar
+ * came, and the bar hides the text. As a block box instead of a flex one it takes the bar in. Its Copy button is placed
+ * by itself, and a block with a header is Pi's own.
+ */
+.look [data-transcript-markdown] [data-code-snippet][data-variant="block"]:not(:has(> :nth-child(3))) {
+	display: block;
+}

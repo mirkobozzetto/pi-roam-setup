@@ -15,7 +15,7 @@ const DOTS = [
 
 export function WorkingDots() {
 	return (
-		<svg aria-hidden className={styles.dots} viewBox="0 0 16 16">
+		<svg aria-hidden="true" className={styles.dots} viewBox="0 0 16 16">
 			{DOTS.map(([x, y], turn) => (
 				<circle cx={x} cy={y} key={`${x} ${y}`} r="1.7" style={{ "--turn": turn } as CSSProperties} />
 			))}

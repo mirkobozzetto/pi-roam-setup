@@ -14,7 +14,9 @@ afterEach(async () => {
 
 const APPLE = process.platform === "darwin";
 const [ALT, CTRL, META, SHIFT] = [1, 2, 4, 8];
-const MOD = APPLE ? META : CTRL;
+/** Elsewhere a terminal keeps Ctrl+W and the like, which are characters there: the keys are a Mac's. */
+const mac = { skip: !APPLE && "the keys are a Mac's" };
+const MOD = META;
 /** A real key, to whatever has the focus, a frame included. */
 async function press(key: string, code: string, windowsVirtualKeyCode: number, modifiers = 0) {
 	const event = { key, code, windowsVirtualKeyCode, modifiers };
@@ -42,7 +44,7 @@ async function start() {
 	return { project, gate };
 }
 
-it("goes to the terminal below the chat, zooms it, and closes it alone", async () => {
+it("goes to the terminal below the chat, zooms it, and closes it alone", mac, async () => {
 	const { gate } = await start();
 	const { browser } = w;
 	await browser.click("[data-message]");
@@ -74,7 +76,7 @@ it("goes to the terminal below the chat, zooms it, and closes it alone", async (
 	assert.deepEqual(browser.errors, []);
 });
 
-it("hears the same keys from a widget, which keeps the focus", async () => {
+it("hears the same keys from a widget, which keeps the focus", mac, async () => {
 	const { gate } = await start();
 	const { browser } = w;
 	const { thing } = await w.board(gate, "Seeds", "<!doctype html><title>Seeds</title><input autofocus><p>Seeds");
@@ -106,7 +108,7 @@ it("hears the same keys from a widget, which keeps the focus", async () => {
 	assert.deepEqual(browser.errors, []);
 });
 
-it("walks through the tabs of a pane, from a terminal and from a widget", async () => {
+it("walks through the tabs of a pane, from a terminal and from a widget", mac, async () => {
 	const { gate } = await start();
 	const { browser } = w;
 	const tab = (back = false) => press("Tab", "Tab", 9, CTRL | (back ? SHIFT : 0));

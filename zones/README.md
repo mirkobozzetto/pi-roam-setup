@@ -35,4 +35,7 @@ Without the plugin a widget keeps every key for itself, and a terminal keeps Ctr
   outside a text field. It keeps the rest.
 - A terminal gives up Ctrl+Space and Ctrl+Tab. The widget or the terminal has the focus again afterwards.
 
+The keys are made for a Mac, and tested on one. Elsewhere `mod` is Ctrl: a terminal keeps Ctrl+W for itself, and a widget
+all of them but Ctrl+Space and Ctrl+Tab.
+
 In a browser, some of these keys may be the browser's own: Pi's Mac app leaves them to the page.

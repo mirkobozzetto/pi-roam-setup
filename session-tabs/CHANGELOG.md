@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.10.0]
+
+- A place before the boards for a project's open questions: the Project questions plugin fills it. `mod+w` there goes back
+  to the last session.
+
 ## [0.9.2]
 
 - The mark of a run at work turns in place in the sidebar and in the conversation too.

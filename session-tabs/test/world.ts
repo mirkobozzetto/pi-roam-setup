@@ -53,12 +53,15 @@ export async function world(
 		readonly viewport?: Viewport;
 		readonly colorScheme?: "light" | "dark";
 		readonly plugins?: readonly string[];
+		readonly shipped?: readonly string[];
+		readonly leaveOut?: readonly string[];
 	} = {},
 ) {
 	const page = await openPage(
 		{
 			plugins: [...(options.plugins ?? [ROOT]), TEST_MODEL_PROVIDER],
-			leaveOut: ["onboarding"],
+			...(options.shipped === undefined ? {} : { shipped: options.shipped }),
+			leaveOut: ["onboarding", ...(options.leaveOut ?? [])],
 			viewport: options.viewport ?? DESKTOP,
 			colorScheme: options.colorScheme ?? "light",
 			as: (server, ctx) => owner(server, ctx),

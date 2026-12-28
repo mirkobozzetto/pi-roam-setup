@@ -21,6 +21,8 @@ session.
   plugin is installed, then the HTML widgets. They live in the project itself, not in a session. They are its overview
   and never move, however far the sessions scroll. A board opens alone, across the main area, with the row still there.
   `mod+w` on it goes back to the last session and removes nothing. A new window never opens on a board.
+- First of all, where [Project questions](../project-questions/README.md) is on, comes its tab: the project's open questions
+  and their number. It stays put as a board does, and `mod+w` on it goes back to the last session too.
 - Drag a tab to put it elsewhere in the row. The order is kept by project, on this device, and the keys follow it. The
   main session and the boards don't move, and a new session comes last.
 - The sidebar shows the same logos before its sessions, a project's sessions in the tabs' order instead of the latest
@@ -136,6 +138,9 @@ part in sight.
 
 A board's page is Coding's own page of a thing; its version bar is part of Pi's widget view, which has no option to hide
 it.
+
+The questions' tab is a component named `mirko.session-tabs.questions-tab`: this plugin keeps its place and gives it the
+row's look, Project questions draws it. Without that plugin there is no such tab.
 
 The projects and their sessions come from Pi's live list of every place (`RolePlaces`), the marks from the shown project's
 children. The tabs are ordered by id: a list row carries no creation date, and Pi mints its ids in time order (UUIDv7).

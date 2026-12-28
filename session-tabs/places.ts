@@ -19,7 +19,15 @@ import {
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { WidgetKind } from "@earendil-works/pi-roam/v1/html-widgets";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { plugin, slotOf, useHeld, useHost, usePageSlot, useRolePlaces } from "@earendil-works/pi-roam/v1/web";
+import {
+	plugin,
+	slotOf,
+	useComponent,
+	useHeld,
+	useHost,
+	usePageSlot,
+	useRolePlaces,
+} from "@earendil-works/pi-roam/v1/web";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { useMemo } from "react";
 import { byOrder, isMain } from "./order.ts";
@@ -41,6 +49,18 @@ const Order = web.pageSlot<Readonly<Record<string, readonly WorkspaceId[]>>>("or
 	stored: { version: 1, schema: map(arr(WorkspaceId)) },
 });
 
+/**
+ * The tab of a project's open questions, first of them all: the project-questions plugin draws it, and nothing does where
+ * it is off. The piece of the project's address its page has is that plugin's too (address.ts); each is bundled apart, so
+ * both write it down.
+ */
+export const QuestionsTab = web.component<{
+	readonly project: WorkspaceId;
+	readonly shown: boolean;
+	readonly className: string;
+}>("questions-tab");
+const QUESTIONS_PIECE = "~questions";
+
 /** The projects in the sidebar's order, their tabs, and which project and tab the address names. */
 export type Places = {
 	readonly projects: readonly RolePlaceRow[];
@@ -57,6 +77,8 @@ export type Places = {
 	/** The project's boards, and the shown one, if any. */
 	readonly boards: readonly ThingListRow[];
 	readonly board: ThingListRow | undefined;
+	/** Whether the project's questions show. */
+	readonly questions: boolean;
 	/** Where a return to a project leads: the session it was left on, else its main or first one, else its page. */
 	readonly returnTo: (project: RolePlaceRow) => WorkspaceId;
 	/** The sessions `session` can be moved among, itself one of them: its project's but the main one. */
@@ -136,6 +158,13 @@ export function usePlaces(): Places {
 		(route.kind === "target" || route.kind === "at") && route.target.kind === "thing"
 			? route.target.thing
 			: undefined;
+	const asked = useComponent(QuestionsTab) !== undefined;
+	const questions =
+		asked &&
+		project !== undefined &&
+		project.workspace === shown &&
+		"piece" in route &&
+		route.piece[0] === QUESTIONS_PIECE;
 	const isSession = rows?.some((row) => row.workspace === shown && row.kind === SessionWorkspace.name);
 	return {
 		...all,
@@ -146,6 +175,7 @@ export function usePlaces(): Places {
 		at: tabs.findIndex((tab) => tab.workspace === shown),
 		boards,
 		board: boards.find((each) => each.thing === thing),
+		questions,
 		returnTo,
 		movableWith,
 		move,

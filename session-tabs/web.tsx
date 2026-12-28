@@ -28,6 +28,7 @@ import {
 	slotOf,
 	type Target,
 	useCommand,
+	useComponent,
 	useHost,
 	useLinks,
 	useMessages,
@@ -43,7 +44,7 @@ import { CloseKeys, closeCommands } from "./close.tsx";
 import { fullView } from "./full.tsx";
 import { messages } from "./messages.ts";
 import { isMain } from "./order.ts";
-import { LastSession, type Places, usePlaces } from "./places.ts";
+import { LastSession, type Places, QuestionsTab, usePlaces } from "./places.ts";
 import { sessionTabsPlugin } from "./plugin.ts";
 import { useReorder } from "./reorder.tsx";
 import { sidebar } from "./sidebar.tsx";
@@ -120,7 +121,7 @@ export default defineFacet((host, self) => {
 
 /** The built-in bar, the tabs in its title's place while there are any (see the file's head). */
 function BarWithTabs(bar: TitleBarViewProps) {
-	const { projects, project, tabs, at, boards, board, returnTo, movableWith, move } = usePlaces();
+	const { projects, project, tabs, at, boards, board, questions, returnTo, movableWith, move } = usePlaces();
 	const host = useHost();
 	const links = useLinks();
 	const atProject = project === undefined ? -1 : projects.indexOf(project);
@@ -134,7 +135,7 @@ function BarWithTabs(bar: TitleBarViewProps) {
 	const open = (tab: RolePlaceRow | undefined) => {
 		if (tab !== undefined && tab.workspace !== session) links.open({ kind: "workspace", workspace: tab.workspace });
 	};
-	const inRow = session !== undefined || board !== undefined;
+	const inRow = session !== undefined || board !== undefined || questions;
 	const openProject = (next: RolePlaceRow | undefined) => {
 		if (next !== undefined && next !== project) links.open({ kind: "workspace", workspace: returnTo(next) });
 	};
@@ -173,6 +174,7 @@ function BarWithTabs(bar: TitleBarViewProps) {
 				move={move}
 				movableWith={movableWith}
 				project={projectId}
+				questions={questions}
 				shown={session}
 				tabs={tabs}
 			/>
@@ -198,15 +200,17 @@ function Tabs({
 	shown,
 	boards,
 	board,
+	questions,
 	movableWith,
 	move,
 }: {
 	readonly project: WorkspaceId;
 	readonly tabs: readonly RolePlaceRow[];
 	readonly shown: WorkspaceId | undefined;
-} & Pick<Places, "boards" | "board" | "movableWith" | "move">) {
+} & Pick<Places, "boards" | "board" | "questions" | "movableWith" | "move">) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
+	const asked = useComponent(QuestionsTab) !== undefined;
 	// The marks' facts: the project's children, the list the sidebar holds too.
 	const hold = useWorkspace(project, CHILDREN);
 	const children = hold.kind === "ready" ? hold.held.data.children.rows : [];
@@ -219,11 +223,12 @@ function Tabs({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: another tab shown is what scrolls the row.
 	useEffect(() => {
 		row?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-	}, [row, shown, board]);
+	}, [row, shown, board, questions]);
 	return (
 		<nav aria-label={t("tabs")} className={styles.row} data-session-tabs="" ref={setRow}>
-			{boards.length === 0 ? null : (
+			{boards.length === 0 && !asked ? null : (
 				<div className={styles.boards}>
+					<QuestionsTab className={styles.tab!} project={project} shown={questions} />
 					{boards.map((each) => (
 						<a
 							aria-current={each === board ? "page" : undefined}

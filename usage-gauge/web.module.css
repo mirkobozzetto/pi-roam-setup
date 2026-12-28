@@ -73,13 +73,47 @@
 	}
 }
 
-.limits {
+.accounts {
 	display: grid;
 	gap: var(--semantic-dimension-space-gap-large);
-	min-inline-size: calc(5 * var(--semantic-dimension-size-x-large));
-	margin-block: var(--semantic-dimension-space-gap-small) 0;
+	list-style: none;
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
+	min-inline-size: calc(8 * var(--semantic-dimension-size-x-large));
+	padding: 0;
+}
+
+.accounts > li + li {
+	border-block-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	padding-block-start: var(--semantic-dimension-space-gap-large);
+}
+
+.account {
+	align-items: baseline;
+	display: flex;
+	font: var(--semantic-typography-ui-secondary);
+	gap: var(--semantic-dimension-space-gap-medium);
+	justify-content: space-between;
+}
+
+.accountName {
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+	overflow-wrap: anywhere;
+}
+
+.inUse {
+	color: var(--semantic-color-text-secondary);
+	flex: none;
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+/* The two limits side by side: the accounts compare from top to bottom. */
+.limits {
+	column-gap: var(--semantic-dimension-space-gap-x-large);
+	display: grid;
 	font: var(--semantic-typography-ui-secondary);
 	font-variant-numeric: tabular-nums;
+	grid-template-columns: 1fr 1fr;
+	margin-block: var(--semantic-dimension-space-gap-small) 0;
 }
 
 .limits > div {

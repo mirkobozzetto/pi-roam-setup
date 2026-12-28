@@ -69,7 +69,10 @@ it("follows the session's account, and shows nothing for another provider or aft
 	await w.open();
 	await says("42%");
 	await hover();
-	assert.match(await w.browser.text(DETAIL), /5 hours.*42%.*Starts again.*Week.*18%.*Starts again/s);
+	const account = (name: string) => `[data-usage-gauge-account="${name}"]`;
+	await w.browser.wait(`document.querySelectorAll("[data-usage-gauge-account]").length === 2`);
+	assert.match(await w.browser.text(account("Claude Home")), /in use.*5 hours.*42%.*Starts again.*Week.*18%/s);
+	assert.match(await w.browser.text(account("Claude Work")), /5 hours.*91%.*Week.*63%/s);
 	await shot("home-light");
 	await use("Claude Work");
 	await says("91%");
@@ -83,7 +86,7 @@ it("follows the session's account, and shows nothing for another provider or aft
 	// Seen again, and by another load of the page: no account is asked for twice.
 	await w.browser.reload();
 	await says("42%");
-	assert.deepEqual(w.asked, ["Claude Home", "Claude Work", "Claude Old"]);
+	assert.deepEqual([...w.asked].sort(), ["Claude Home", "Claude Old", "Claude Work"]);
 	await clean();
 });
 

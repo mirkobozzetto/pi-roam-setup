@@ -35,7 +35,7 @@ All twelve come on. Each switches off alone on the Plugins page, or with `pi-roa
 | [History keys](history-keys/README.md) | `Cmd+Left` and `Cmd+Right` go to the previous and the next page, but move the caret in a text being written. | `mirko.history-keys` |
 | [Answer look](answer-look/README.md) | The agent's answers as a document: shorter lines, softer text, real titles and a rule between subjects. | `mirko.answer-look` |
 | [Zones](zones/README.md) | A thin line around the pane in use, and Pi's pane keys from a terminal and a widget too. | `mirko.zones` |
-| [Usage gauge](usage-gauge/README.md) | How much of the session's Claude plan is used, beside the cost: the five-hour limit, and the week on hover. | `mirko.usage-gauge` |
+| [Usage gauge](usage-gauge/README.md) | How much of the session's Claude plan is used, beside the cost: the five-hour limit, and every Claude account's limits on hover. | `mirko.usage-gauge` |
 
 **Closing a tab archives its session.** `mod+w` (Cmd on a Mac) does what Pi's own Archive session does. Nothing is lost:
 `mod+shift+t` brings the last one back, and so does Restore session. A session at work is asked about first, and the main

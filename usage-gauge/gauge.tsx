@@ -1,11 +1,12 @@
 // The gauge: the five-hour limit of the session's account. The week takes its place once it is the one that will stop
-// the work. Both, with their times, on hover or press.
+// the work. On hover or press, every Claude account with both its limits and their times: which one to go on with.
 
 import { Meter } from "@earendil-works/elanor-react";
-import type { SessionId } from "@earendil-works/pi-roam/v1";
+import type { SessionId, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
+import { ModelProvider, type ProviderId } from "@earendil-works/pi-roam/v1/providers";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
-import { Popover, useHeld, useMe, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { Popover, useHeld, useMe, useMessages, useThings } from "@earendil-works/pi-roam/v1/web";
 import { useMemo } from "react";
 import { messages } from "./messages.ts";
 import { AccountUsage, type Limit, type Usage } from "./own.ts";
@@ -13,6 +14,7 @@ import styles from "./web.module.css";
 
 const MODEL = ["model"] as const;
 const USAGE = ["usage"] as const;
+const PROVIDERS = { kind: ModelProvider };
 /** As Pi's context meter: a warning from 80%, negative from 95%. */
 const NEAR = 80;
 const FULL = 95;
@@ -29,13 +31,21 @@ export function Gauge({ session, conversation }: GaugeProps) {
 	const account = useMemo(() => (owner && provider !== undefined ? { provider } : undefined), [owner, provider]);
 	const hold = useHeld(AccountUsage, account, USAGE);
 	const usage = hold.kind === "ready" ? hold.held.data.usage : null;
-	return usage === null ? null : <Shown usage={usage} />;
+	return usage === null || provider === undefined ? null : <Shown session={session} used={provider} usage={usage} />;
 }
 
-function Shown({ usage: { session, week } }: { readonly usage: Usage }) {
+function Shown({
+	usage: { session: hours, week },
+	session,
+	used: inUse,
+}: {
+	readonly usage: Usage;
+	readonly session: SessionId;
+	readonly used: ProviderId;
+}) {
 	const { t } = useMessages(messages);
-	const weekly = week !== null && week.used >= NEAR && week.used > session.used;
-	const { used } = weekly ? week : session;
+	const weekly = week !== null && week.used >= NEAR && week.used > hours.used;
+	const { used } = weekly ? week : hours;
 	return (
 		<Popover.Root>
 			<Popover.Trigger
@@ -54,14 +64,58 @@ function Shown({ usage: { session, week } }: { readonly usage: Usage }) {
 				<Popover.Positioner align="end" side="top" sideOffset={4}>
 					<Popover.Popup data-usage-gauge-detail="">
 						<Popover.Title>{t("title")}</Popover.Title>
-						<dl className={styles.limits}>
-							<Row limit={session} name={t("session")} />
-							{week === null ? null : <Row limit={week} name={t("week")} />}
-						</dl>
+						<Accounts inUse={inUse} session={session} />
 					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
+	);
+}
+
+/** The accounts the session may use, asked for only while this shows. */
+function Accounts({ session, inUse }: { readonly session: SessionId; readonly inUse: ProviderId }) {
+	const listed = useThings(session as string as WorkspaceId, PROVIDERS);
+	const rows = listed.kind === "ready" ? listed.rows : [];
+	return (
+		<ul className={styles.accounts}>
+			{rows.map(({ thing, name }) => (
+				<Account
+					inUse={(thing as string) === inUse}
+					key={thing}
+					name={name}
+					provider={thing as string as ProviderId}
+				/>
+			))}
+		</ul>
+	);
+}
+
+/** One account; nothing for one that isn't Claude's, or that couldn't be read. */
+function Account({
+	provider,
+	name,
+	inUse,
+}: {
+	readonly provider: ProviderId;
+	readonly name: string;
+	readonly inUse: boolean;
+}) {
+	const { t } = useMessages(messages);
+	const account = useMemo(() => ({ provider }), [provider]);
+	const hold = useHeld(AccountUsage, account, USAGE);
+	const usage = hold.kind === "ready" ? hold.held.data.usage : null;
+	if (usage === null) return null;
+	return (
+		<li data-usage-gauge-account={name}>
+			<div className={styles.account}>
+				<span className={styles.accountName}>{name}</span>
+				{inUse ? <span className={styles.inUse}>{t("inUse")}</span> : null}
+			</div>
+			<dl className={styles.limits}>
+				<Row limit={usage.session} name={t("session")} />
+				{usage.week === null ? null : <Row limit={usage.week} name={t("week")} />}
+			</dl>
+		</li>
 	);
 }
 

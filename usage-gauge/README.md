@@ -2,12 +2,13 @@
 
 How much of the Claude plan is used, beside the session's cost. For Pi Roam 1.12.
 
-![42% of the five hours, and the week on hover](docs/home-light.png)
+![42% of the five hours, and both accounts' limits on hover](docs/home-light.png)
 
 ![Near the end, dark](docs/work-dark.png)
 
-- It shows the five-hour limit of the account the session uses, and changes with it. Hover or press it for the week and
-  the times both start again.
+- It shows the five-hour limit of the account the session uses, and changes with it. Hover or press it
+  for every Claude account the session may use, each with its five hours, its week and when they start again: which one to
+  go on with.
 - From 80% it warns, from 95% it is red. A week past 80% and fuller than the five hours takes their place.
 - Nothing shows for a provider that is not Claude's, for an API key (it has no such limits) and when the usage can't be
   read.
@@ -15,8 +16,8 @@ How much of the Claude plan is used, beside the session's cost. For Pi Roam 1.12
 ## How it works
 
 Pi keeps nothing of the limits that come with Claude's answers, so `server.ts` asks the address Claude Code's own
-`/usage` asks, with the sign-in Pi already has for the account. It asks while a page shows a session on that account, at
-most once in five minutes an account, and waits longer when Anthropic says so. The token stays on the server and goes to
+`/usage` asks, with the sign-in Pi already has for the account. It asks while a page shows a session on that account, or
+the list of accounts, at most once in five minutes an account, and waits longer when Anthropic says so. The token stays on the server and goes to
 Anthropic only: the page gets percentages and times. Only an owner of the Pi gets them.
 
 `web.tsx` draws the row under the message box with Pi's own (`ComposerFooterView`) and puts the gauge before its figures.

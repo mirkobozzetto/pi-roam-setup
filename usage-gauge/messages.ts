@@ -11,7 +11,8 @@ const percent = (used: number) => formatNumber(used / 100, PERCENT);
 
 export const messages = usageGaugePlugin.messages({
 	en: {
-		title: "Claude plan",
+		title: "Claude accounts",
+		inUse: "in use",
 		session: "5 hours",
 		week: "Week",
 		sessionShort: "5h",
@@ -23,7 +24,8 @@ export const messages = usageGaugePlugin.messages({
 		idle: "Not started",
 	},
 	fr: {
-		title: "Abonnement Claude",
+		title: "Comptes Claude",
+		inUse: "en cours",
 		session: "5 heures",
 		week: "Semaine",
 		sessionShort: "5 h",

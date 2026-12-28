@@ -177,9 +177,18 @@ it("answers there, leads to each in its conversation, and drops one answered in 
 	await openPage();
 	await lists(FIVE);
 
+	// From a choice, by keyboard: the next question's first control has the focus.
 	await browser.click(`${at(1)} [role=radio]`);
-	await browser.click(`${at(1)} button[type=submit]`);
+	const enter = {
+		key: "Enter",
+		code: "Enter",
+		windowsVirtualKeyCode: 13,
+		modifiers: process.platform === "darwin" ? 4 : 2,
+	};
+	await browser.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
+	await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
 	await lists(FIVE.slice(1));
+	await holds(`document.activeElement.closest("[data-question]") === document.querySelector("${at(1)}")`);
 	await counts(4);
 	await browser.type(`${at(2)} textarea`, "Under the pot");
 	await browser.click(`${at(2)} button[type=submit]`);
@@ -191,6 +200,8 @@ it("answers there, leads to each in its conversation, and drops one answered in 
 	await holds(`location.href.includes("~entry")`);
 	const card = "[data-transcript-scroller] form:has([role=radio])";
 	await there(card);
+	// The conversation still scrolls to it.
+	await settle(800);
 	await browser.click(`${card} [role=radio]`);
 	await browser.click(`${card} button[type=submit]`);
 	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);

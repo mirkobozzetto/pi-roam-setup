@@ -18,7 +18,9 @@ import {
 import { TimeAgo } from "@earendil-works/pi-roam/v1/web/sessions";
 import { TitledPage } from "@earendil-works/pi-roam/v1/web/things";
 import { TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
+import { useRef } from "react";
 import { messages } from "./messages.ts";
+import { focusIn, sendsWithEnter, useOnward } from "./onward.ts";
 import { type OpenQuestions, useOpenQuestions } from "./open-questions.ts";
 import styles from "./web.module.css";
 
@@ -53,17 +55,41 @@ function List({ open, nameOf }: { readonly open: OpenQuestions; readonly nameOf:
 						{t("none")}
 					</p>
 				);
-			return (
-				<ol className={styles.list}>
-					{open.rows.map((row) => (
-						<li className={styles.item} data-question={row.request} key={row.request}>
-							<From name={nameOf(row.conversation?.session ?? "")} row={row} />
-							<Body row={row} />
-						</li>
-					))}
-				</ol>
-			);
+			return <Rows nameOf={nameOf} rows={open.rows} />;
 	}
+}
+
+/** Answered, a question leaves and the next one takes the focus, in sight. */
+function Rows({ rows, nameOf }: { readonly rows: readonly RequestView[]; readonly nameOf: NameOf }) {
+	const list = useRef<HTMLOListElement>(null);
+	const { sending } = useOnward(
+		rows.map(({ request }) => request),
+		(request, where, free) => {
+			const item = [...(list.current?.children ?? [])].find(
+				(each) => each instanceof HTMLElement && each.dataset.question === request,
+			);
+			if (!free || item === undefined || matchMedia("(pointer: coarse)").matches) return;
+			item.scrollIntoView({ block: "nearest" });
+			focusIn(item.lastElementChild ?? item, where);
+		},
+		() => {},
+	);
+	return (
+		<ol className={styles.list} ref={list}>
+			{rows.map((row) => (
+				<li
+					className={styles.item}
+					data-question={row.request}
+					key={row.request}
+					onKeyDownCapture={sendsWithEnter}
+					onSubmitCapture={() => sending(row.request)}
+				>
+					<From name={nameOf(row.conversation?.session ?? "")} row={row} />
+					<Body row={row} />
+				</li>
+			))}
+		</ol>
+	);
 }
 
 /** The request's entry in its conversation, once it is written there. */

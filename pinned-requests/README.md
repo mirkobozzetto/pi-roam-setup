@@ -18,6 +18,8 @@ message box while its card is out of sight, to answer it there. For Pi Roam 1.12
 - The oldest shows whole, as Pi's own card, in at most half of the window. The head above it hides it without leaving the
   message: one line stays, with the number of requests in the colour of warnings. Another press brings it back.
 - Several: a list of their words, one unfolded at a time. The head hides them all at once.
+- `mod+enter` sends the answer and goes on to the next request, the cursor in its field if you were writing, else on its
+  first choice. After the last one it is back in the message.
 - Hidden, they stay so from one session to the next, and a new one only adds to the number, until all are answered. On a
   phone they start hidden.
 - What is typed in a question goes along between the two cards. A link leads back to the card in the conversation.

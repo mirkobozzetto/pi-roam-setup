@@ -17,6 +17,7 @@ import {
 import { type SessionComposerProps, TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "./messages.ts";
+import { focusIn, sendsWithEnter, useOnward, type Where } from "./onward.ts";
 import { type OpenRequest, useOpenRequests } from "./open-requests.ts";
 import type { Shared } from "./shared.ts";
 import { SideContext } from "./sides.tsx";
@@ -58,7 +59,18 @@ export function Pinned({ session, conversation, shared }: SessionComposerProps &
 
 	/** The one unfolded by hand; `null`: none, folded by hand. */
 	const [chosen, setChosen] = useState<RequestId | null>();
-	const [focus, setFocus] = useState(false);
+	const [focus, setFocus] = useState<Where>();
+	const { sending } = useOnward(
+		pinned.map(({ request }) => request),
+		(request, where, free) => {
+			setChosen(request);
+			if (free) setFocus(where);
+		},
+		// The last one answered: back to the message.
+		(free) => {
+			if (free) document.querySelector<HTMLElement>(`[data-composer] [role="textbox"]`)?.focus();
+		},
+	);
 	const unfolded = chosen === null ? undefined : (pinned.find(({ request }) => request === chosen) ?? pinned[0]);
 	const last = useRef<RequestId>(undefined);
 	const mounted = unfolded ?? open.find(({ request }) => request === last.current) ?? away[0];
@@ -82,7 +94,7 @@ export function Pinned({ session, conversation, shared }: SessionComposerProps &
 						mark="data-pinned-fold"
 						onPress={() => {
 							setSaid(!hidden);
-							setFocus(hidden);
+							setFocus(hidden ? "first" : undefined);
 						}}
 						open={!hidden}
 					>
@@ -101,13 +113,14 @@ export function Pinned({ session, conversation, shared }: SessionComposerProps &
 				{open.map((each) => (
 					<Item
 						focus={focus}
-						focused={() => setFocus(false)}
+						focused={() => setFocus(undefined)}
 						key={each.request}
 						mounted={each === mounted}
 						onPress={() => {
 							setChosen(each === unfolded ? null : each.request);
-							setFocus(each !== unfolded);
+							setFocus(each === unfolded ? undefined : "first");
 						}}
+						onSend={() => sending(each.request)}
 						open={each}
 						several={several}
 						shared={shared}
@@ -128,6 +141,7 @@ function Item({
 	unfolded,
 	mounted,
 	onPress,
+	onSend,
 	focus,
 	focused,
 	shared,
@@ -138,8 +152,9 @@ function Item({
 	readonly unfolded: boolean;
 	readonly mounted: boolean;
 	readonly onPress: () => void;
-	/** Unfolded by a press: its first control takes the focus once. */
-	readonly focus: boolean;
+	readonly onSend: () => void;
+	/** Unfolded by a press, or as the one before was answered: where in it the focus goes, once. */
+	readonly focus: Where | undefined;
 	readonly focused: () => void;
 	readonly shared: Shared;
 }) {
@@ -148,13 +163,15 @@ function Item({
 	useLayoutEffect(() => {
 		if (whole) shared.shows(request, "pinned");
 	}, [whole, request, shared]);
+	const giveUp = useRef<() => void>(undefined);
 	useEffect(() => {
-		if (!focus || !whole) return;
+		if (focus === undefined || !whole || card.current === null) return;
 		focused();
+		giveUp.current?.();
 		// Not on a touch screen, where a field would raise the keyboard.
-		if (!matchMedia("(pointer: coarse)").matches)
-			card.current?.querySelector<HTMLElement>("[role=radio], textarea, input, button[type=submit]")?.focus();
+		if (!matchMedia("(pointer: coarse)").matches) giveUp.current = focusIn(card.current, focus);
 	}, [focus, whole, focused]);
+	useEffect(() => () => giveUp.current?.(), []);
 	return (
 		<li className={shown ? styles.item : styles.gone} data-pinned-item={shown ? request : undefined}>
 			{shown && several ? (
@@ -166,7 +183,13 @@ function Item({
 				</div>
 			) : null}
 			{mounted ? (
-				<div className={whole ? styles.card : styles.away} inert={!whole} ref={card}>
+				<div
+					className={whole ? styles.card : styles.away}
+					inert={!whole}
+					onKeyDownCapture={sendsWithEnter}
+					onSubmitCapture={onSend}
+					ref={card}
+				>
 					<SideContext value="pinned">
 						<RequestCard at={at} request={request} />
 					</SideContext>

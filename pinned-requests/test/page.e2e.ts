@@ -163,6 +163,48 @@ await tools.pi__things__workspace__withdraw({ request });`,
 	clean();
 });
 
+it("goes from one question to the next by keyboard alone", async () => {
+	narrow = false;
+	w = await world({
+		asks: `${ask("Where is the key?")}${ask(QUESTION, CHOICES)}${ask("Which day?")}`,
+		last: "Which day?",
+	});
+	const { browser } = w;
+	await w.asked();
+	await browser.wait(`document.querySelectorAll("${PIN} [data-pinned-row]").length === 3`);
+	const send = async () => {
+		const key = {
+			key: "Enter",
+			code: "Enter",
+			windowsVirtualKeyCode: 13,
+			modifiers: process.platform === "darwin" ? 4 : 2,
+		};
+		await browser.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key });
+		await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...key });
+	};
+	const write = (words: string) => browser.call("Input.insertText", { text: words });
+	const opened = (words: string) =>
+		browser.wait(
+			`document.activeElement.matches("${PIN} textarea") && document.querySelector("${PIN} form").closest("[data-pinned-item]").textContent.includes(${JSON.stringify(words)})`,
+		);
+	await browser.click(`${PIN} textarea`);
+	await write("Under the pot");
+	await send();
+	await opened(QUESTION);
+	// From a choice as well.
+	await browser.click(`${PIN} [role=radio]`);
+	await send();
+	// The last one, its list gone with it.
+	await opened("Which day?");
+	await write("Monday");
+	await send();
+	await there(PIN, false);
+	await browser.wait(`document.activeElement.closest("[data-composer]") !== null`);
+	for (const words of ["Under the pot", CHOICES[0]!, "Monday"])
+		await browser.wait(`document.querySelector("${THREAD}").textContent.includes(${JSON.stringify(words)})`);
+	clean();
+});
+
 it("fits a phone, dark", async () => {
 	narrow = true;
 	w = await world({ viewport: PHONE, colorScheme: "dark" });

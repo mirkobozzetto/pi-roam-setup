@@ -10,6 +10,7 @@ A tab that stays, before a project's boards and sessions, with every open questi
   and without a number, and its page says so. No sound, nothing that moves.
 - The page lists them, the oldest first: questions, accesses, sign-ins, things to make, calls that wait for a yes. Each is
   Pi's own card, under the name of the session that asks and since when. The answer goes to that session.
+- `mod+enter` sends the answer and goes on to the next question.
 - Answered, declined, withdrawn or expired, here or anywhere else, a request leaves by itself.
 - The session's name leads to the question in its conversation.
 - `mod+w` goes back to the last session and closes nothing.

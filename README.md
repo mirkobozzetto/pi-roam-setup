@@ -5,7 +5,7 @@
   <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png" width="720">
 </picture>
 
-Nine plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
+Ten plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
 
 ## Install
 
@@ -20,7 +20,7 @@ Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linu
 
 ## What each plugin does
 
-All nine come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
+All ten come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
 
 | Plugin | What it does | Its name in Pi |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ All nine come on. Each switches off alone on the Plugins page, or with `pi-roam 
 | [Paste text](paste-text/README.md) | A long pasted text shows in the message box, in place of its "Pasted, 20 lines" chip. | `mirko.paste-text` |
 | [History keys](history-keys/README.md) | `Cmd+Left` and `Cmd+Right` go to the previous and the next page, but move the caret in a text being written. | `mirko.history-keys` |
 | [Answer look](answer-look/README.md) | The agent's answers as a document: shorter lines, softer text, real titles and a rule between subjects. | `mirko.answer-look` |
+| [Zones](zones/README.md) | A thin line around the pane in use, and Pi's pane keys from a terminal and a widget too. | `mirko.zones` |
 
 **Closing a tab archives its session.** `mod+w` (Cmd on a Mac) does what Pi's own Archive session does. Nothing is lost:
 `mod+shift+t` brings the last one back, and so does Restore session. A session at work is asked about first, and the main
@@ -86,7 +87,7 @@ lists many more.
 pi-roam plugin remove git:github.com/mirkobozzetto/pi-roam-setup
 ```
 
-The nine stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
+The ten stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
 of your tabs is kept, in case you install again.
 
 ## The settings

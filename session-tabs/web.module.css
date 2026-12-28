@@ -82,10 +82,6 @@
 	flex: none;
 }
 
-.tab .logo {
-	margin-inline-end: calc(-1 * var(--semantic-dimension-space-gap-x-small));
-}
-
 /* Claude's logo in its brand's colour, which no Elanor token names; the others' brands are black and white, so theirs
    take the text's. */
 .logo [data-provider-mark="anthropic"] {
@@ -144,6 +140,7 @@
 /* A logo that carries a mark: the dot of a session that asks something, the ring of one at work, or both. */
 .marked {
 	display: inline-flex;
+	flex: none;
 	position: relative;
 }
 

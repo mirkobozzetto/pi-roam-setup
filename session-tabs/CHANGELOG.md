@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.13.1]
+
+- The ring of a session at work is round in the tabs too.
+
 ## [0.13.0]
 
 - A session at work wears a turning ring on its logo, in the tab and in the sidebar, instead of the six dots beside the

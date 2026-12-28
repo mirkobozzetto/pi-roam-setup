@@ -286,6 +286,12 @@ for (const colorScheme of ["light", "dark"] as const)
 		await onPage(`${TABS} [data-session-working]`);
 		await browser.wait(`document.querySelectorAll("[data-sidebar-asks]").length === 1`);
 		await browser.wait(`document.querySelectorAll("[data-sidebar-working]").length === 1`);
+		// The ring is a circle around the middle of the logo, in the tab as in the sidebar.
+		for (const at of ["[data-session-working]", "[data-sidebar-working]"]) {
+			const [ring, logo] = [await browser.box(at), await browser.box(`${at} svg`)];
+			assert.ok(Math.abs(ring.width - ring.height) < 0.5, `${at}: ${ring.width} by ${ring.height}`);
+			assert.ok(Math.abs(ring.x + ring.width / 2 - logo.x - logo.width / 2) < 0.5, `${at}: beside its logo`);
+		}
 		// The ring alone: the dot is for a session that asks.
 		await browser.wait(
 			`["[data-session-working]", "[data-sidebar-working]:not([data-sidebar-asks])"].every((each) =>

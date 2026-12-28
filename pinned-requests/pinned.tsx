@@ -33,6 +33,9 @@ import styles from "./web.module.css";
 /** How long a card is out of sight before it is pinned: a scroll past it, or a page still loading, pins nothing. */
 const AWAY = 250;
 
+/** Pi's own width for its phone form. */
+const PHONE = "(max-width: 48rem)";
+
 export function Pinned({ session, conversation, shared }: SessionComposerProps & { readonly shared: Shared }) {
 	const open = useOpenRequests(session, conversation);
 	useSyncExternalStore(shared.subscribe, shared.version);
@@ -92,6 +95,8 @@ function One({
 	readonly shared: Shared;
 }) {
 	const { t } = useMessages(messages);
+	// These two answer in a sheet, which the last button of Pi's card opens.
+	const inSheet = type === AskElevation.name || type === ThingRequestForm.name;
 	const card = useRef<HTMLDivElement>(null);
 	const [focus, setFocus] = useState(false);
 	const onDecide = useEffectEvent(fold);
@@ -104,13 +109,16 @@ function One({
 		if (!undecided || box === null) return;
 		// Once, as soon as the card has its buttons: a field that grows as one types folds nothing.
 		const decide = () => {
-			if (box.querySelector("button") !== null) onDecide(box.scrollHeight > innerHeight / 5);
+			if (box.querySelector("button") === null) return;
+			// A question is there to answer at once, but on a phone, where it would hide the conversation.
+			const whole = !inSheet && !matchMedia(PHONE).matches;
+			onDecide(!whole && box.scrollHeight > innerHeight / 5);
 		};
 		const observer = new MutationObserver(decide);
 		observer.observe(box, { childList: true, subtree: true });
 		decide();
 		return () => observer.disconnect();
-	}, [undecided]);
+	}, [undecided, inSheet]);
 	const unfolded = shown && folded === false;
 	useEffect(() => {
 		if (!focus || !unfolded) return;
@@ -119,8 +127,6 @@ function One({
 		if (!matchMedia("(pointer: coarse)").matches)
 			card.current?.querySelector<HTMLElement>("[role=radio], textarea, input, button[type=submit]")?.focus();
 	}, [focus, unfolded]);
-	// These two answer in a sheet, which the last button of Pi's card opens.
-	const inSheet = type === AskElevation.name || type === ThingRequestForm.name;
 	const answer = () => {
 		const review = inSheet ? [...(card.current?.querySelectorAll("button") ?? [])].at(-1) : undefined;
 		if (review !== undefined) {

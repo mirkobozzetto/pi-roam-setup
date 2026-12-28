@@ -92,6 +92,24 @@
 	color: #d97757;
 }
 
+/* In the sidebar: a session that asks something, whichever project's. */
+.asking {
+	display: inline-flex;
+	position: relative;
+}
+
+.asking::after {
+	background: var(--semantic-color-text-warning);
+	block-size: 8px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--semantic-color-background-canvas);
+	content: "";
+	inline-size: 8px;
+	inset-block-start: -3px;
+	inset-inline-end: -3px;
+	position: absolute;
+}
+
 /* It only hears the drags of the sidebar's rows. */
 .sidebar {
 	display: contents;
@@ -204,7 +222,7 @@
 }
 
 .asks {
-	background: var(--semantic-color-text-primary);
+	background: var(--semantic-color-text-warning);
 	border-radius: 50%;
 	color: var(--semantic-color-background-canvas);
 	font: var(--semantic-typography-ui-tertiary);

@@ -6,8 +6,8 @@ A tab that stays, before a project's boards and sessions, with every open questi
 
 ![A long question, dark](docs/long-dark.png)
 
-- The tab shows how many requests are open. With none it stays, without a number, and its page says so. No sound, nothing
-  that moves.
+- The tab shows how many requests are open, in the colour of warnings: seen without opening it. With none it stays, grey
+  and without a number, and its page says so. No sound, nothing that moves.
 - The page lists them, the oldest first: questions, accesses, sign-ins, things to make, calls that wait for a yes. Each is
   Pi's own card, under the name of the session that asks and since when. The answer goes to that session.
 - Answered, declined, withdrawn or expired, here or anywhere else, a request leaves by itself.

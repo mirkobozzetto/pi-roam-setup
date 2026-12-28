@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.11.0]
+
+- A session that asks something has a dot on its logo in the sidebar, whatever its project, and its tab's question mark takes the
+  colour of warnings.
+
 ## [0.10.0]
 
 - A place before the boards for a project's open questions: the Project questions plugin fills it. `mod+w` there goes back

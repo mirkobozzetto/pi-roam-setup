@@ -47,7 +47,7 @@ export function Tab({ project, shown, className }: TabProps) {
 		<a
 			aria-current={shown ? "page" : undefined}
 			aria-label={count > 0 ? t("waiting", count) : undefined}
-			className={className}
+			className={count > 0 ? `${className} ${styles.waiting}` : className}
 			data-questions-tab={count}
 			href={links.href(...questionsAt(project))}
 		>

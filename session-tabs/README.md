@@ -28,6 +28,7 @@ session.
 - The sidebar shows the same logos before its sessions, a project's sessions in the tabs' order instead of the latest
   first, and takes the same drag. Dragged onto another project a session stays: Pi moves one with Move to project…, which
   first shows what the move changes. Dropped into a message, it is mentioned, as before.
+- A session waiting for your answer has a dot on its logo in the sidebar, whichever project it is in.
 - When the tabs don't fit, the row scrolls sideways and keeps the shown tab in sight.
 - There is no row outside a project's sessions and boards, nor on a phone.
 

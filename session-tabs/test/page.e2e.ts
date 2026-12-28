@@ -232,6 +232,7 @@ for (const colorScheme of ["light", "dark"] as const)
 		await w.open(main);
 		await shows(["Garden main", "gate", "fence", "seeds", "watering", "paint?", "compost"]);
 		for (const mark of ["working", "asks"]) await onPage(`${TABS} [data-session-mark=${mark}]`);
+		await browser.wait(`document.querySelectorAll("[data-sidebar-asks]").length === 1`);
 		await browser.wait(`document.body.textContent.includes("goes out tonight")`);
 		await browser.wait(`document.querySelectorAll("${TABS} [data-provider-mark]").length === 6`);
 		await shot(colorScheme);

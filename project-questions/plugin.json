@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "mirko.project-questions",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"title": "Project questions",
 	"description": "A tab that stays, before a project's sessions, with every open question of theirs and its number: answered there, the oldest first.",
 	"icon": "forum",

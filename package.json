@@ -2,7 +2,7 @@
 	"name": "pi-roam-setup",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Eleven plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, pinned requests, a project's open questions, a steady scroll, pasted text in full, history keys, answers set as documents and pane keys.",
+	"description": "Twelve plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, pinned requests, a project's open questions, a steady scroll, pasted text in full, history keys, answers set as documents pane keys and a usage gauge.",
 	"keywords": [
 		"pi-roam",
 		"pi-roam-plugin"
@@ -38,7 +38,8 @@
 			"paste-text",
 			"history-keys",
 			"answer-look",
-			"zones"
+			"zones",
+			"usage-gauge"
 		]
 	}
 }

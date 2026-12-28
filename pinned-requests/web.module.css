@@ -4,13 +4,19 @@
 	display: contents;
 }
 
-/* Never more than a third of the window, whatever the card's height. */
+/* Never more than half of the window, a third of a phone's, whatever the card's height. */
 .pinned {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	max-block-size: 33dvh;
+	max-block-size: 50dvh;
 	min-inline-size: 0;
+}
+
+@media (max-width: 48rem) {
+	.pinned {
+		max-block-size: 33dvh;
+	}
 }
 
 /* Nothing pinned takes no room, its gap in the dock included. */

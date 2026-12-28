@@ -47,7 +47,7 @@ let narrow = false;
 const phone = () => narrow;
 const fits = async (height: number) => {
 	const box = await w.browser.box(PIN);
-	assert.ok(box.height <= height / 3, `${box.height} of ${height}`);
+	assert.ok(box.height <= height / (phone() ? 3 : 2), `${box.height} of ${height}`);
 };
 const clean = () => {
 	assert.deepEqual(w.browser.errors, []);
@@ -62,6 +62,17 @@ it("pins a question out of sight, shares what is typed, and goes once answered",
 	await w.asked();
 	await there(PIN);
 	await text(PIN, QUESTION);
+	await there(`${PIN}[data-unfolded]`);
+	const inMessage = await browser.evaluate(`document.activeElement.closest("[data-composer]") !== null`);
+	assert.ok(inMessage, "the cursor stays in the message");
+	await fits(DESKTOP.height);
+	await shot("open-light");
+	await browser.colorScheme("dark");
+	// The colours fade in.
+	await browser.evaluate("new Promise((done) => setTimeout(done, 700))");
+	await shot("open-dark");
+	await browser.colorScheme("light");
+	await browser.click("[data-pinned-fold]");
 	await there(`${PIN} [data-pinned-answer]`);
 	await shot("folded-light");
 	assert.ok((await browser.box(PIN)).height < 60, "one line");
@@ -98,7 +109,7 @@ await tools.pi__things__workspace__withdraw({ request });`,
 	await w.asked();
 	await text("[data-pinned-position]", "1 of 3");
 	await text(PIN, "Where is the key?");
-	await browser.click("[data-pinned-answer]");
+	await there(`${PIN}[data-unfolded]`);
 	await browser.type(`${PIN} textarea`, "Under the pot");
 	await browser.click("[data-pinned-next]");
 	await text(PIN, QUESTION);

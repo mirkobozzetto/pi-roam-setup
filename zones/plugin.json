@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.zones",
+	"version": "0.1.0",
+	"title": "Zones",
+	"description": "Draws a thin line around the active pane beside others, and lets Pi's pane keys work from a terminal and a widget too.",
+	"icon": "layers",
+	"requires": ["pi.layout"]
+}

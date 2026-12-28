@@ -5,7 +5,7 @@
   <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png" width="720">
 </picture>
 
-Ten plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
+Eleven plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
 
 ## Install
 
@@ -20,7 +20,7 @@ Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linu
 
 ## What each plugin does
 
-All ten come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
+All eleven come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
 
 | Plugin | What it does | Its name in Pi |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ All ten come on. Each switches off alone on the Plugins page, or with `pi-roam p
 | [Free answer](free-answer/README.md) | A field for your own words under the choices of a question an agent asks. | `mirko.free-answer` |
 | [Account switch](account-switch/README.md) | An account button beside the model picker, whose list then holds that account's models only. | `mirko.account-switch` |
 | [Pinned requests](pinned-requests/README.md) | An open question stays above the message box while its card is out of sight. | `mirko.pinned-requests` |
+| [Project questions](project-questions/README.md) | A tab before the sessions with every open question of the project and their number, to answer them in one place. It needs Session tabs. | `mirko.project-questions` |
 | [Scroll keeper](scroll-keeper/README.md) | In the Mac app and Safari, scrolling up a long conversation no longer throws you to its top. | `mirko.scroll-keeper` |
 | [Paste text](paste-text/README.md) | A long pasted text shows in the message box, in place of its "Pasted, 20 lines" chip. | `mirko.paste-text` |
 | [History keys](history-keys/README.md) | `Cmd+Left` and `Cmd+Right` go to the previous and the next page, but move the caret in a text being written. | `mirko.history-keys` |
@@ -58,7 +59,7 @@ message box.
 
 ## Limits
 
-- The first five change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
+- The first six change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
   update of Pi Roam can break that. A part of another shape is left alone, so what you should see then is Pi's own.
 - Free answer lets a written answer through for any question with choices, as Pi's server can't tell who asked it.
 - Session tabs replaces the look of the title bar: another plugin doing so conflicts with it. It draws no tabs on a phone.
@@ -87,7 +88,7 @@ lists many more.
 pi-roam plugin remove git:github.com/mirkobozzetto/pi-roam-setup
 ```
 
-The ten stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
+The eleven stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
 of your tabs is kept, in case you install again.
 
 ## The settings

@@ -17,7 +17,7 @@ else
 	node="${runtime%/}/node/bin/node"
 fi
 export PATH="$modules/.bin:$PATH" NODE_NO_WARNINGS=1
-folders=(zones answer-look history-keys paste-text session-tabs chat-images free-answer account-switch pinned-requests test)
+folders=(project-questions zones answer-look history-keys paste-text session-tabs chat-images free-answer account-switch pinned-requests test)
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/pi-roam-setup.XXXXXX")
 export SHOTS_DIR="$work/.shots"

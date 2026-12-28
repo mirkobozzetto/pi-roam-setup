@@ -1,0 +1,103 @@
+/* In the look of the figures it stands before (Pi's `figures.module.css`): theirs can't be named from here. */
+
+.gauge {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	padding-block: calc(
+		var(--semantic-dimension-space-control-padding-block-small) -
+		var(--semantic-dimension-border-width-default)
+	);
+	padding-inline: calc(
+		var(--semantic-dimension-space-control-padding-inline-small) -
+		var(--semantic-dimension-border-width-default)
+	);
+	border: var(--semantic-dimension-border-width-default) solid transparent;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	letter-spacing: var(--semantic-typography-ui-tertiary-letter-spacing);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+@media (hover: hover) {
+	.gauge:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.gauge[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.gauge:focus-visible {
+	border-color: var(--semantic-color-focus-ring);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+.meter {
+	display: inline-flex;
+	align-self: center;
+}
+
+.track {
+	display: block;
+	block-size: var(--semantic-dimension-size-xxx-small);
+}
+
+.meter .track {
+	inline-size: var(--semantic-dimension-size-x-large);
+}
+
+.track > span {
+	display: block;
+	block-size: 100%;
+}
+
+@media not (forced-colors: active) {
+	.neutral {
+		background: var(--semantic-color-background-fill-primary);
+	}
+}
+
+/* A narrow composer, as Pi's figures switch: the percent alone, a bar beside the context's would read as its own. */
+@container (inline-size <= 40rem) {
+	.meter,
+	.which {
+		display: none;
+	}
+}
+
+.limits {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-large);
+	min-inline-size: calc(5 * var(--semantic-dimension-size-x-large));
+	margin-block: var(--semantic-dimension-space-gap-small) 0;
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.limits > div {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.limits dd {
+	margin: 0;
+}
+
+.bar,
+.resets {
+	grid-column: 1 / -1;
+}
+
+.resets {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}

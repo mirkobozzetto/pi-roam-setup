@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.usage-gauge",
+	"version": "0.1.0",
+	"title": "Usage gauge",
+	"description": "How much of the session's Claude plan is used, beside the cost: the five-hour limit, and the week on hover.",
+	"icon": "monitoring",
+	"requires": ["pi.providers", "pi.sessions", "pi.transcript"]
+}

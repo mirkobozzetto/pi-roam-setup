@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.answer-look",
+	"version": "0.1.0",
+	"title": "Answer look",
+	"description": "Sets the agent's answers as a document: shorter lines, softer text, real titles with a rule between subjects.",
+	"icon": "edit",
+	"requires": ["pi.transcript"]
+}

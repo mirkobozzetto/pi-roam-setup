@@ -2,7 +2,7 @@
 	"name": "pi-roam-setup",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Six plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, pinned requests and a steady scroll.",
+	"description": "Seven plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, pinned requests, a steady scroll and pasted text in full.",
 	"keywords": [
 		"pi-roam",
 		"pi-roam-plugin"
@@ -33,7 +33,8 @@
 			"free-answer",
 			"account-switch",
 			"pinned-requests",
-			"scroll-keeper"
+			"scroll-keeper",
+			"paste-text"
 		]
 	}
 }

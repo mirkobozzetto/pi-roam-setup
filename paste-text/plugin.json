@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.paste-text",
+	"version": "0.1.0",
+	"title": "Paste text",
+	"description": "Shows a long pasted text in the message box, to read and edit, in place of its 'Pasted, 20 lines' chip.",
+	"icon": "edit",
+	"requires": ["pi.transcript"]
+}

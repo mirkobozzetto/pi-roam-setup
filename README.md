@@ -5,7 +5,7 @@
   <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png" width="720">
 </picture>
 
-Five plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
+Six plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
 
 ## Install
 
@@ -20,7 +20,7 @@ Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linu
 
 ## What each plugin does
 
-All five come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
+All six come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
 
 | Plugin | What it does | Its name in Pi |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ All five come on. Each switches off alone on the Plugins page, or with `pi-roam 
 | [Free answer](free-answer/README.md) | A field for your own words under the choices of a question an agent asks. | `mirko.free-answer` |
 | [Account switch](account-switch/README.md) | An account button beside the model picker, whose list then holds that account's models only. | `mirko.account-switch` |
 | [Pinned requests](pinned-requests/README.md) | An open question stays above the message box while its card is out of sight. | `mirko.pinned-requests` |
+| [Scroll keeper](scroll-keeper/README.md) | In the Mac app and Safari, scrolling up a long conversation no longer throws you to its top. | `mirko.scroll-keeper` |
 
 **Closing a tab archives its session.** `mod+w` (Cmd on a Mac) does what Pi's own Archive session does. Nothing is lost:
 `mod+shift+t` brings the last one back, and so does Restore session. A session at work is asked about first, and the main
@@ -53,7 +54,7 @@ message box.
 
 ## Limits
 
-- All five change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
+- The first five change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
   update of Pi Roam can break that. A part of another shape is left alone, so what you should see then is Pi's own.
 - Free answer lets a written answer through for any question with choices, as Pi's server can't tell who asked it.
 - Session tabs replaces the look of the title bar: another plugin doing so conflicts with it. It draws no tabs on a phone.
@@ -82,7 +83,7 @@ lists many more.
 pi-roam plugin remove git:github.com/mirkobozzetto/pi-roam-setup
 ```
 
-The five stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
+The six stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
 of your tabs is kept, in case you install again.
 
 ## The settings

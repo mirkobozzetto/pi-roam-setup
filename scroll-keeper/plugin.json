@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.scroll-keeper",
+	"version": "0.1.0",
+	"title": "Scroll keeper",
+	"description": "Keeps your place in a long conversation when you scroll up in the Mac app or Safari, until Pi does.",
+	"icon": "arrow_downward",
+	"requires": ["pi.transcript"]
+}

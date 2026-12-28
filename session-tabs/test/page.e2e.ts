@@ -286,6 +286,10 @@ for (const colorScheme of ["light", "dark"] as const)
 		await onPage(`${TABS} [data-session-working]`);
 		await browser.wait(`document.querySelectorAll("[data-sidebar-asks]").length === 1`);
 		await browser.wait(`document.querySelectorAll("[data-sidebar-working]").length === 1`);
+		// It alone: Pi's own mark at the row's end is hidden.
+		await browser.wait(
+			`document.querySelector('[data-coding-sidebar] [data-session-mark="working"]')?.checkVisibility() === false`,
+		);
 		// The ring is a circle around the middle of the logo, in the tab as in the sidebar.
 		for (const at of ["[data-session-working]", "[data-sidebar-working]"]) {
 			const [ring, logo] = [await browser.box(at), await browser.box(`${at} svg`)];

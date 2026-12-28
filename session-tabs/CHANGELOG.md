@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.13.2]
+
+- In the sidebar the ring alone says that a session is at work: Pi's six dots at the row's end go.
+
 ## [0.13.1]
 
 - The ring of a session at work is round in the tabs too.

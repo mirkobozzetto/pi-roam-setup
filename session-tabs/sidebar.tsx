@@ -217,6 +217,17 @@ function SessionLogo({ row }: { readonly row: RailRow }) {
 	const presence = row.kind === "workspace" && row.workspaceKind === SessionWorkspace.name ? row.presence : undefined;
 	const working = presence !== undefined && presence.kind === "present" && markOf(presence) === "working";
 	const logo = <AccountLogo account={account} />;
+	const [marked, setMarked] = useState<HTMLElement | null>(null);
+	// Told on the line itself, as its privacy is: with a ring, Pi's own mark at its end says nothing more.
+	const ringed = working && account !== undefined;
+	useLayoutEffect(() => {
+		const line = marked === null || !ringed ? undefined : rowAt(marked)?.box;
+		if (!(line instanceof HTMLElement)) return;
+		line.dataset.ring = "";
+		return () => {
+			delete line.dataset.ring;
+		};
+	}, [marked, ringed]);
 	return (
 		<>
 			{asks || working ? (
@@ -225,6 +236,7 @@ function SessionLogo({ row }: { readonly row: RailRow }) {
 					className={[styles.marked, asks && styles.asking, working && styles.busy].filter(Boolean).join(" ")}
 					data-sidebar-asks={asks ? row.workspace : undefined}
 					data-sidebar-working={working ? row.workspace : undefined}
+					ref={setMarked}
 					role="img"
 				>
 					{logo}

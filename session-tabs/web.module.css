@@ -168,6 +168,16 @@
 	position: absolute;
 }
 
+/* No logo, nothing to go around. */
+.busy:empty::before {
+	display: none;
+}
+
+/* In the sidebar the ring says it: Pi's own mark, at the row's end, stays for a session without a logo. */
+[data-ring] [data-session-mark="working"] {
+	display: none;
+}
+
 @keyframes turn {
 	to {
 		transform: rotate(1turn);

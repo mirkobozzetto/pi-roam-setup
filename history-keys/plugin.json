@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.history-keys",
+	"version": "0.1.0",
+	"title": "History keys",
+	"description": "Cmd+Left and Cmd+Right go to the previous and the next page, as the Mac app's arrows do. In a text being written they still move the caret.",
+	"icon": "undo",
+	"requires": ["pi.commands"]
+}

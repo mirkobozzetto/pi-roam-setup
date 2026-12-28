@@ -18,8 +18,9 @@ session.
 - A session on a local model, one of a "Compatible endpoint", has a red lock while it is private and a green
   globe while it is not. Its logo is its model's, sparkles where the model's name says no maker. See
   [Local models](#local-models).
-- After the name, a shape says what the session is doing: Pi's six turning dots at work, a question mark while it waits for
-  your answer to a question, a blue dot for an answer not read yet, a circled exclamation mark when it failed.
+- A session at work has a turning ring around its logo in the tab and in the sidebar, wherever its project is. After the
+  name, a shape says the rest: a question mark while it waits for your answer to a question, a blue dot for an answer not
+  read yet, a circled exclamation mark when it failed.
 - Before the sessions, set apart by a hairline, come the project's boards: Kanbanestrator's kanban boards, where that
   plugin is installed, then the HTML widgets. They live in the project itself, not in a session. They are its overview
   and never move, however far the sessions scroll. A board opens alone, across the main area, with the row still there.
@@ -31,7 +32,8 @@ session.
 - The sidebar shows the same logos before its sessions, a project's sessions in the tabs' order instead of the latest
   first, and takes the same drag. Dragged onto another project a session stays: Pi moves one with Move to project…, which
   first shows what the move changes. Dropped into a message, it is mentioned, as before.
-- A session waiting for your answer has a dot on its logo in the sidebar, whichever project it is in.
+- A session waiting for your answer has a dot on its logo in the sidebar, and one at work the turning ring, whichever
+  project they are in.
 - When the tabs don't fit, the row scrolls sideways and keeps the shown tab in sight.
 - There is no row outside a project's sessions and boards, nor on a phone.
 

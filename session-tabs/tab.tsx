@@ -19,7 +19,6 @@ import { memo } from "react";
 import { AccountLogo, type Privacy, useAccount, usePrivacy } from "./account.tsx";
 import { messages } from "./messages.ts";
 import styles from "./web.module.css";
-import { WorkingDots } from "./working-dots.tsx";
 
 const HINT_DELAY_MS = 300;
 
@@ -47,9 +46,11 @@ export const SessionTab = memo(function SessionTab({
 	providers,
 }: TabProps) {
 	const { t } = useMessages(messages);
+	const { t: say } = useMessages(sessionsMessages);
 	const links = useLinks();
 	const { choice, account } = useAccount(session, providers);
 	const privacy = usePrivacy(session, account);
+	const state = status === undefined ? "idle" : markOf(status);
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger
@@ -63,7 +64,18 @@ export const SessionTab = memo(function SessionTab({
 						draggable={movable}
 						href={links.href({ kind: "workspace", workspace: session })}
 					>
-						<AccountLogo account={account} />
+						{state === "working" ? (
+							<span
+								aria-label={say("markWorking")}
+								className={`${styles.marked} ${styles.busy}`}
+								data-session-working=""
+								role="img"
+							>
+								<AccountLogo account={account} />
+							</span>
+						) : (
+							<AccountLogo account={account} />
+						)}
 						<span className={styles.name}>{name || t("unnamed")}</span>
 						{privacy === undefined ? null : (
 							<span
@@ -99,9 +111,9 @@ export const SessionTab = memo(function SessionTab({
 });
 
 /**
- * What the session is doing, each state a shape of its own: at work (the sidebar's six dots, turning), a question open for the
- * person, an answer not read yet, or failed; nothing while there is nothing to say. A failed one takes an icon, as Pi's
- * mark for it is the unread dot in another colour.
+ * What the session is doing beside its logo's ring, each state a shape of its own: a question open for the person,
+ * an answer not read yet, or failed. At work the ring on the logo says it, and nothing is added; while there is nothing
+ * to say, nothing. A failed one takes an icon, as Pi's mark for it is the unread dot in another colour.
  */
 function Marks({ status, asks }: Pick<TabProps, "status" | "asks">) {
 	const { t } = useMessages(messages);
@@ -109,11 +121,6 @@ function Marks({ status, asks }: Pick<TabProps, "status" | "asks">) {
 	const state = status === undefined ? "idle" : markOf(status);
 	return (
 		<>
-			{state === "working" ? (
-				<span aria-label={say("markWorking")} className={styles.mark} data-session-mark="working" role="img">
-					<WorkingDots />
-				</span>
-			) : null}
 			{state === "failed" ? (
 				<span
 					aria-label={say("markFailed")}

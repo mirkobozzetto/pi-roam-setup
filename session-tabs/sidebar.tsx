@@ -15,7 +15,7 @@ import {
 	type WorkspaceId,
 	type Writable,
 } from "@earendil-works/pi-roam/v1";
-import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
+import { SessionWorkspace, messages as sessionsMessages } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	Components,
 	LockIcon,
@@ -26,6 +26,7 @@ import {
 	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, type RailRow, RailView } from "@earendil-works/pi-roam/v1/web/coding";
+import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import { type ComponentType, createContext, type ReactNode, use, useLayoutEffect, useMemo, useState } from "react";
 import { AccountLogo, isLocal, type Privacy, useAccount, usePrivacy, useProviders } from "./account.tsx";
 import { useAsking } from "./asks.ts";
@@ -210,13 +211,22 @@ function SessionLogo({ row }: { readonly row: RailRow }) {
 	const place = row.path.at(-2) ?? row.workspace;
 	const { account } = useAccount(row.workspace, useProviders(place));
 	const { t } = useMessages(messages);
+	const { t: say } = useMessages(sessionsMessages);
 	const asks = use(Asking).has(row.workspace);
 	const privacy = usePrivacy(row.workspace, account);
+	const presence = row.kind === "workspace" && row.workspaceKind === SessionWorkspace.name ? row.presence : undefined;
+	const working = presence !== undefined && presence.kind === "present" && markOf(presence) === "working";
 	const logo = <AccountLogo account={account} />;
 	return (
 		<>
-			{asks ? (
-				<span aria-label={t("asks")} className={styles.asking} data-sidebar-asks={row.workspace} role="img">
+			{asks || working ? (
+				<span
+					aria-label={asks ? t("asks") : say("markWorking")}
+					className={[styles.marked, asks && styles.asking, working && styles.busy].filter(Boolean).join(" ")}
+					data-sidebar-asks={asks ? row.workspace : undefined}
+					data-sidebar-working={working ? row.workspace : undefined}
+					role="img"
+				>
 					{logo}
 				</span>
 			) : (

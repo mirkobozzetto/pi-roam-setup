@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.13.0]
+
+- A session at work wears a turning ring on its logo, in the tab and in the sidebar, instead of the six dots beside the
+  name. A session that asks something keeps its dot, on the logo in the sidebar and as the question mark after the name.
+
 ## [0.12.2]
 
 - No outline around a session on a local model: the globe or the lock says it alone.

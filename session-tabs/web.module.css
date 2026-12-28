@@ -141,12 +141,24 @@
 	inline-size: 100%;
 }
 
-/* In the sidebar: a session that asks something, whichever project's. */
-.asking {
+/* A logo that carries a mark: the dot of a session that asks something, the ring of one at work, or both. */
+.marked {
 	display: inline-flex;
 	position: relative;
 }
 
+/* The mark of a run at work on a logo: a turning ring around it, on `::before`, so the asking dot keeps `::after`. */
+.busy::before {
+	animation: turn 1600ms linear infinite;
+	border: 2px solid var(--semantic-color-border-information);
+	border-radius: 50%;
+	border-top-color: transparent;
+	content: "";
+	inset: -3px;
+	position: absolute;
+}
+
+/* A session that asks something: a dot, in the colour of warnings, on the logo. */
 .asking::after {
 	background: var(--semantic-color-text-warning);
 	block-size: 8px;
@@ -157,6 +169,18 @@
 	inset-block-start: -3px;
 	inset-inline-end: -3px;
 	position: absolute;
+}
+
+@keyframes turn {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.busy::before {
+		animation: none;
+	}
 }
 
 /* It only hears the drags of the sidebar's rows. */
@@ -195,75 +219,6 @@
 .mark > svg {
 	block-size: 100%;
 	inline-size: 100%;
-}
-
-/* Pi's moving mark, its six dots drawn in place. Pi's own slides a strip of pictures behind a window: in the title bar,
-   where a tab's end falls between two pixels, the slide can show. Colours and timing are the strip's. */
-.dots {
-	--head: #e48a7a;
-	--tail: #4f8eb3;
-	--rest: #eab65d;
-}
-
-[data-color-scheme="dark"] .dots {
-	--head: #f08f88;
-	--tail: #78b5d4;
-	--rest: #f1be58;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-color-scheme]) .dots {
-		--head: #f08f88;
-		--tail: #78b5d4;
-		--rest: #f1be58;
-	}
-}
-
-.mark > .dots {
-	block-size: var(--semantic-dimension-size-x-small);
-	flex: none;
-	inline-size: var(--semantic-dimension-size-x-small);
-}
-
-.dots > circle {
-	animation: dot 800ms linear infinite;
-	animation-delay: calc(var(--turn) * 800ms / 6 - 800ms);
-	fill: var(--tail);
-	opacity: 0.5;
-}
-
-@keyframes dot {
-	0%,
-	100% {
-		fill: var(--head);
-		opacity: 1;
-		r: 2.3px;
-	}
-
-	12% {
-		fill: var(--tail);
-		opacity: 0.77;
-		r: 1.9px;
-	}
-
-	45% {
-		fill: var(--tail);
-		opacity: 0.37;
-		r: 1.7px;
-	}
-
-	60%,
-	88% {
-		fill: var(--rest);
-		opacity: 0.22;
-		r: 1.7px;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.dots > circle {
-		animation: none;
-	}
 }
 
 .failed {

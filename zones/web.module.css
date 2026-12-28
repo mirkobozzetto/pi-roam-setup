@@ -1,10 +1,11 @@
-/* The line over the pane in use, by Pi's own marks, and only beside another pane: alone or zoomed, nothing to tell apart.
+/* The line over the pane in use, by Pi's own marks, and only beside another pane (`data-share`, a split's cell): alone or
+   zoomed, nothing to tell apart. No `:has()`: the browser would weigh the page again at each change of it.
    Over the content, as a widget's frame covers what is under it. */
 .zones :where([data-pane-group][data-focused]) {
 	position: relative;
 }
 
-.zones [data-pane-layout]:has([data-pane-divider]):not(:has([data-zoomed])) [data-pane-group][data-focused]::after {
+.zones [data-share] > [data-pane-group][data-focused]:not([data-zoomed])::after {
 	border: 1px solid color-mix(in srgb, var(--semantic-color-border-information) 55%, transparent);
 	content: "";
 	inset: 0;

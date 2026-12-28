@@ -291,7 +291,8 @@ span[aria-hidden][data-working] {
 }
 
 span[aria-hidden][data-working]::before {
-	animation: wheel 800ms linear infinite;
+	/* Twelve steps a turn, not sixty frames a second: each is painted anew, for every session at work. */
+	animation: wheel 800ms steps(12) infinite;
 	background: conic-gradient(
 		rgb(241 190 88 / 0.3) 25%,
 		rgb(120 181 212 / 0.45) 45%,

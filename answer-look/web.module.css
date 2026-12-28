@@ -1,0 +1,66 @@
+/*
+ * An answer as a document. Pi's colours and font; only the width, the softness of the text and the space change. The rules
+ * start inside the marked element, and paragraphs and lists inherit: Pi's Markdown sets a colour and a line height of its
+ * own on each of them. Lines wrap as Pi wraps them: a balanced or "pretty" wrap moves the lines of an answer being
+ * written.
+ */
+.look [data-transcript-markdown] > * {
+	--ink: var(--semantic-color-text-primary);
+
+	color: color-mix(in oklab, var(--ink) 82%, var(--semantic-color-background-canvas));
+	line-height: 1.62;
+}
+
+/* Lines a reader's eye follows back: about 75 characters. Code, tables and pictures keep the whole width. */
+.look [data-transcript-markdown] :is(p, ul, ol, blockquote, h2, h3, h4, h5, h6) {
+	max-inline-size: 66ch;
+}
+
+.look [data-transcript-markdown] :is(p, ul, ol, li, blockquote) {
+	color: inherit;
+	line-height: inherit;
+}
+
+.look [data-transcript-markdown] :is(h2, h3, h4, h5, h6, th),
+.look [data-transcript-markdown] strong:not(a *) {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.look [data-transcript-markdown] table {
+	color: inherit;
+}
+
+/* A title starts a subject: a rule above it, its text close below. Pi draws the Markdown's first level as an h2. */
+.look [data-transcript-markdown] :is(h2, h3, h4, h5, h6) {
+	font-size: 1.05em;
+	line-height: 1.3;
+}
+
+.look [data-transcript-markdown] h2 {
+	font-size: 1.4em;
+}
+
+.look [data-transcript-markdown] h3 {
+	font-size: 1.25em;
+}
+
+.look [data-transcript-markdown] :is(h2, h3, h4, h5, h6) + * {
+	margin-block-start: 0.5em;
+}
+
+/* No second rule under one the answer drew itself, nor between a title and the one just below it. The rule spans the column. */
+.look [data-transcript-markdown] :not(hr, h2, h3) + :is(h2, h3) {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+	margin-block-start: 1.4em;
+	max-inline-size: none;
+	padding-block-start: 1em;
+}
+
+.look [data-transcript-markdown] li + li {
+	margin-block-start: 0.35em;
+}
+
+.look [data-transcript-markdown] li::marker {
+	color: var(--semantic-color-text-link);
+}

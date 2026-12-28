@@ -1,29 +1,21 @@
-// The request above the message box: one line, or Pi's own card under it. The card stays mounted while the request is
-// open, out of sight when folded or when the conversation shows its own: its height is known before it shows, and a
-// sheet opened from it stays open.
+// The requests above the message box, as an accordion: a head that hides them all or brings them back, then one at a time
+// as Pi's own card, under its words where there are several. The card shown last stays mounted while its request is open,
+// out of sight when hidden or when the conversation shows its own: a sheet opened from it stays open.
 
-import { Button, IconButton, Link } from "@earendil-works/elanor-react";
+import { Link } from "@earendil-works/elanor-react";
 import type { RequestId } from "@earendil-works/pi-roam/v1";
 import {
 	ChevronRightIcon,
-	ExpandLessIcon,
 	ExpandMoreIcon,
+	plugin,
 	RequestCard,
 	useComponent,
 	useMessages,
+	usePageSlot,
 	useRequest,
 } from "@earendil-works/pi-roam/v1/web";
-import { AskElevation, ThingRequestForm } from "@earendil-works/pi-roam/v1/web/kit";
 import { type SessionComposerProps, TranscriptEntryLink } from "@earendil-works/pi-roam/v1/web/transcript";
-import {
-	type ReactNode,
-	useEffect,
-	useEffectEvent,
-	useLayoutEffect,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { messages } from "./messages.ts";
 import { type OpenRequest, useOpenRequests } from "./open-requests.ts";
 import type { Shared } from "./shared.ts";
@@ -36,8 +28,15 @@ const AWAY = 250;
 /** Pi's own width for its phone form. */
 const PHONE = "(max-width: 48rem)";
 
+/** Whether the person hid a conversation's requests, kept from one session to the next; `undefined`: they didn't say. */
+const Hidden = plugin("mirko.pinned-requests").pageSlot<boolean | undefined>("hidden", { initial: undefined });
+
+const NOTHING: readonly OpenRequest[] = [];
+
 export function Pinned({ session, conversation, shared }: SessionComposerProps & { readonly shared: Shared }) {
-	const open = useOpenRequests(session, conversation);
+	const { t, locale } = useMessages(messages);
+	const listed = useOpenRequests(session, conversation);
+	const open = listed ?? NOTHING;
 	useSyncExternalStore(shared.subscribe, shared.version);
 	const away = open.filter(({ request }) => !shared.seen(request));
 	const awayIds = away.map(({ request }) => request).join(" ");
@@ -47,135 +46,153 @@ export function Pinned({ session, conversation, shared }: SessionComposerProps &
 		return () => clearTimeout(timer);
 	}, [awayIds]);
 	const pinned = away.filter(({ request }) => settled.split(" ").includes(request));
-	const [chosen, setChosen] = useState<RequestId>();
-	// By hand, or by their height at first.
-	const [folds, setFolds] = useState<Readonly<Record<string, boolean>>>({});
+
+	const [said, setSaid] = usePageSlot(Hidden, session);
+	// On a phone a card would hide the conversation.
+	const hidden = said ?? matchMedia(PHONE).matches;
+	const none = listed?.length === 0;
+	useEffect(() => {
+		// All answered: the next one shows again.
+		if (none) setSaid(undefined);
+	}, [none, setSaid]);
+
+	/** The one unfolded by hand; `null`: none, folded by hand. */
+	const [chosen, setChosen] = useState<RequestId | null>();
+	const [focus, setFocus] = useState(false);
+	const unfolded = chosen === null ? undefined : (pinned.find(({ request }) => request === chosen) ?? pinned[0]);
 	const last = useRef<RequestId>(undefined);
-	const shown = pinned.find(({ request }) => request === chosen) ?? pinned[0];
-	// Out of sight, the last one shown stays mounted, else the next to come.
-	const mounted = shown ?? open.find(({ request }) => request === last.current) ?? away[0];
+	const mounted = unfolded ?? open.find(({ request }) => request === last.current) ?? away[0];
 	useEffect(() => {
 		last.current = mounted?.request;
 	});
 	if (mounted === undefined) return null;
-	const at = pinned.indexOf(mounted);
-	return (
-		<One
-			fold={(folded) => setFolds((before) => ({ ...before, [mounted.request]: folded }))}
-			folded={folds[mounted.request]}
-			key={mounted.request}
-			next={() => setChosen(pinned[(at + 1) % pinned.length]?.request)}
-			of={pinned.length}
-			open={mounted}
-			position={at + 1}
-			shared={shared}
-			shown={shown !== undefined}
-		/>
-	);
-}
-
-function One({
-	open: { request, type, at },
-	shown,
-	folded,
-	fold,
-	position,
-	of,
-	next,
-	shared,
-}: {
-	readonly open: OpenRequest;
-	readonly shown: boolean;
-	/** `undefined`: its height is not known yet. */
-	readonly folded: boolean | undefined;
-	readonly fold: (folded: boolean) => void;
-	readonly position: number;
-	readonly of: number;
-	readonly next: () => void;
-	readonly shared: Shared;
-}) {
-	const { t } = useMessages(messages);
-	// These two answer in a sheet, which the last button of Pi's card opens.
-	const inSheet = type === AskElevation.name || type === ThingRequestForm.name;
-	const card = useRef<HTMLDivElement>(null);
-	const [focus, setFocus] = useState(false);
-	const onDecide = useEffectEvent(fold);
-	useLayoutEffect(() => {
-		if (shown) shared.shows(request, "pinned");
-	}, [shown, request, shared]);
-	const undecided = folded === undefined;
-	useEffect(() => {
-		const box = card.current;
-		if (!undecided || box === null) return;
-		// Once, as soon as the card has its buttons: a field that grows as one types folds nothing.
-		const decide = () => {
-			if (box.querySelector("button") === null) return;
-			// A question is there to answer at once, but on a phone, where it would hide the conversation.
-			const whole = !inSheet && !matchMedia(PHONE).matches;
-			onDecide(!whole && box.scrollHeight > innerHeight / 5);
-		};
-		const observer = new MutationObserver(decide);
-		observer.observe(box, { childList: true, subtree: true });
-		decide();
-		return () => observer.disconnect();
-	}, [undecided, inSheet]);
-	const unfolded = shown && folded === false;
-	useEffect(() => {
-		if (!focus || !unfolded) return;
-		setFocus(false);
-		// Not on a touch screen, where a field would raise the keyboard.
-		if (!matchMedia("(pointer: coarse)").matches)
-			card.current?.querySelector<HTMLElement>("[role=radio], textarea, input, button[type=submit]")?.focus();
-	}, [focus, unfolded]);
-	const answer = () => {
-		const review = inSheet ? [...(card.current?.querySelectorAll("button") ?? [])].at(-1) : undefined;
-		if (review !== undefined) {
-			review.click();
-			return;
-		}
-		fold(false);
-		setFocus(true);
-	};
+	const [first] = pinned;
+	const several = pinned.length > 1;
 	return (
 		<section
 			aria-label={t("region")}
 			className={styles.pinned}
-			data-pinned-request={shown ? request : undefined}
-			data-unfolded={unfolded ? "" : undefined}
-			ref={shown ? shared.place : undefined}
+			data-pinned-request={first?.request}
+			data-unfolded={first === undefined || hidden ? undefined : ""}
+			ref={first === undefined ? undefined : shared.place}
 		>
-			{shown ? (
+			{first === undefined ? null : (
 				<div className={styles.line}>
-					<IconButton
-						aria-expanded={unfolded}
-						aria-label={t(unfolded ? "collapse" : "expand")}
-						data-pinned-fold=""
-						onClick={() => fold(unfolded)}
+					<Fold
+						mark="data-pinned-fold"
+						onPress={() => {
+							setSaid(!hidden);
+							setFocus(hidden);
+						}}
+						open={!hidden}
 					>
-						{unfolded ? <ExpandMoreIcon /> : <ExpandLessIcon />}
-					</IconButton>
-					<ToCard at={at}>{unfolded ? t("toCard") : <Title at={at} request={request} />}</ToCard>
-					{of > 1 ? (
-						<span className={styles.position}>
-							<span data-pinned-position="">{t("position", position, of)}</span>
-							<IconButton aria-label={t("next")} data-pinned-next="" onClick={next}>
-								<ChevronRightIcon />
-							</IconButton>
+						{hidden && !several ? <Title {...first} /> : t("waiting", pinned.length)}
+					</Fold>
+					{hidden ? (
+						<span className={styles.count} data-pinned-count="">
+							{pinned.length.toLocaleString(locale)}
 						</span>
-					) : null}
-					{unfolded ? null : (
-						<Button data-pinned-answer="" density="compact" onClick={answer}>
-							{t(inSheet ? "review" : "answer")}
-						</Button>
+					) : several ? null : (
+						<ToCard at={first.at} />
 					)}
 				</div>
-			) : null}
-			<div className={unfolded ? styles.card : styles.away} inert={!unfolded} ref={card}>
-				<SideContext value="pinned">
-					<RequestCard at={at} request={request} />
-				</SideContext>
-			</div>
+			)}
+			<ul className={styles.list}>
+				{open.map((each) => (
+					<Item
+						focus={focus}
+						focused={() => setFocus(false)}
+						key={each.request}
+						mounted={each === mounted}
+						onPress={() => {
+							setChosen(each === unfolded ? null : each.request);
+							setFocus(each !== unfolded);
+						}}
+						open={each}
+						several={several}
+						shared={shared}
+						shown={!hidden && pinned.includes(each)}
+						unfolded={each === unfolded}
+					/>
+				))}
+			</ul>
 		</section>
+	);
+}
+
+/** A request: its words where there are several, and its card while it is the one unfolded. */
+function Item({
+	open: { request, at },
+	several,
+	shown,
+	unfolded,
+	mounted,
+	onPress,
+	focus,
+	focused,
+	shared,
+}: {
+	readonly open: OpenRequest;
+	readonly several: boolean;
+	readonly shown: boolean;
+	readonly unfolded: boolean;
+	readonly mounted: boolean;
+	readonly onPress: () => void;
+	/** Unfolded by a press: its first control takes the focus once. */
+	readonly focus: boolean;
+	readonly focused: () => void;
+	readonly shared: Shared;
+}) {
+	const card = useRef<HTMLDivElement>(null);
+	const whole = shown && unfolded;
+	useLayoutEffect(() => {
+		if (whole) shared.shows(request, "pinned");
+	}, [whole, request, shared]);
+	useEffect(() => {
+		if (!focus || !whole) return;
+		focused();
+		// Not on a touch screen, where a field would raise the keyboard.
+		if (!matchMedia("(pointer: coarse)").matches)
+			card.current?.querySelector<HTMLElement>("[role=radio], textarea, input, button[type=submit]")?.focus();
+	}, [focus, whole, focused]);
+	return (
+		<li className={shown ? styles.item : styles.gone} data-pinned-item={shown ? request : undefined}>
+			{shown && several ? (
+				<div className={styles.line}>
+					<Fold mark="data-pinned-row" onPress={onPress} open={unfolded}>
+						<Title at={at} request={request} />
+					</Fold>
+					{unfolded ? <ToCard at={at} /> : null}
+				</div>
+			) : null}
+			{mounted ? (
+				<div className={whole ? styles.card : styles.away} inert={!whole} ref={card}>
+					<SideContext value="pinned">
+						<RequestCard at={at} request={request} />
+					</SideContext>
+				</div>
+			) : null}
+		</li>
+	);
+}
+
+/** A line that folds and unfolds what is under it, all along its width. */
+function Fold({
+	open,
+	onPress,
+	mark,
+	children,
+}: {
+	readonly open: boolean;
+	readonly onPress: () => void;
+	readonly mark: `data-${string}`;
+	readonly children: ReactNode;
+}) {
+	return (
+		<button aria-expanded={open} className={styles.fold} onClick={onPress} type="button" {...{ [mark]: "" }}>
+			{open ? <ExpandMoreIcon /> : <ChevronRightIcon />}
+			<span className={styles.title}>{children}</span>
+		</button>
 	);
 }
 
@@ -185,23 +202,24 @@ function Title({ request, at }: Pick<OpenRequest, "request" | "at">) {
 	return shown === undefined ? null : renderDescription(shown);
 }
 
-/** Its words as the way to the card in the conversation. */
-function ToCard({ at, children }: Pick<OpenRequest, "at"> & { readonly children: ReactNode }) {
+/** The way to the card in the conversation. */
+function ToCard({ at }: Pick<OpenRequest, "at">) {
+	const { t } = useMessages(messages);
 	const linked = useComponent(TranscriptEntryLink) !== undefined;
 	const entry = Number(at.entry);
-	if (!linked || !Number.isSafeInteger(entry)) return <span className={styles.title}>{children}</span>;
+	if (!linked || !Number.isSafeInteger(entry)) return null;
 	return (
 		<TranscriptEntryLink conversation={at.conversation} entry={entry as never} session={at.session}>
 			{(href) => (
 				<Link
-					className={styles.title}
+					className={styles.toCard}
 					// Leads there again from the same address.
 					data-pi-roam-reactivate=""
 					data-pinned-title=""
 					href={href}
 					variant="inherit"
 				>
-					{children}
+					{t("toCard")}
 				</Link>
 			)}
 		</TranscriptEntryLink>

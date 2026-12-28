@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0]
+
+- An accordion: its head hides every waiting request at once, down to a line with their number, and brings them back.
+  Several show as a list, one unfolded at a time. Hidden stays hidden from one session to the next.
+
 ## [0.2.0]
 
 - A question shows whole at once, ready to answer: no press on Answer first. A phone still folds a tall one.

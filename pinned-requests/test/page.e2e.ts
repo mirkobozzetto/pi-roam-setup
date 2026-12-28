@@ -72,11 +72,13 @@ it("pins a question out of sight, shares what is typed, and goes once answered",
 	await browser.evaluate("new Promise((done) => setTimeout(done, 700))");
 	await shot("open-dark");
 	await browser.colorScheme("light");
+	// Hidden down to a line, the conversation where it was, and back.
 	await browser.click("[data-pinned-fold]");
-	await there(`${PIN} [data-pinned-answer]`);
-	await shot("folded-light");
+	await there(`${PIN}[data-unfolded]`, false);
+	await text(PIN, QUESTION);
+	await text("[data-pinned-count]", "1");
 	assert.ok((await browser.box(PIN)).height < 60, "one line");
-	await browser.click("[data-pinned-answer]");
+	await browser.click("[data-pinned-fold]");
 	await browser.wait(`document.activeElement.matches("${PIN} [role=radio]")`);
 	await fits(DESKTOP.height);
 	await browser.type(`${PIN} textarea`, "Raw wood");
@@ -107,46 +109,56 @@ await tools.pi__things__workspace__withdraw({ request });`,
 	});
 	const { browser } = w;
 	await w.asked();
-	await text("[data-pinned-position]", "1 of 3");
-	await text(PIN, "Where is the key?");
-	await there(`${PIN}[data-unfolded]`);
+	const row = (words: string) =>
+		`[...document.querySelectorAll("${PIN} [data-pinned-row]")].find((e) => e.textContent.includes(${JSON.stringify(words)}))`;
+	const press = async (words: string) => {
+		await browser.wait(`${row(words)} !== undefined`);
+		await browser.evaluate(`${row(words)}.click()`);
+		await browser.wait(`${row(words)}.getAttribute("aria-expanded") === "true"`);
+	};
+	const rows = (many: number) =>
+		browser.wait(`document.querySelectorAll("${PIN} [data-pinned-row]").length === ${many}`);
+	await rows(3);
+	await text("[data-pinned-fold]", "3 waiting");
 	await browser.type(`${PIN} textarea`, "Under the pot");
-	await browser.click("[data-pinned-next]");
-	await text(PIN, QUESTION);
-	await browser.click("[data-pinned-next]");
-	await text("[data-pinned-position]", "3 of 3");
-	await shot("access-light");
-	await browser.click("[data-pinned-answer]");
-	await browser.settled("[role=dialog]");
-	await shot("access-sheet-light");
-	await browser.escape();
-	await there("[role=dialog]", false);
-	await browser.click("[data-pinned-next]");
+	// One at a time; none, folded by its own line.
+	await press(QUESTION);
+	await browser.wait(`document.querySelectorAll('${PIN} [data-pinned-row][aria-expanded="true"]').length === 1`);
+	await fits(DESKTOP.height);
+	await shot("several-light");
+	await browser.evaluate(`${row(QUESTION)}.click()`);
+	await browser.wait(`document.querySelectorAll('${PIN} [data-pinned-row][aria-expanded="true"]').length === 0`);
+	// All hidden at once, and back.
+	await browser.click("[data-pinned-fold]");
+	await rows(0);
+	await text("[data-pinned-count]", "3");
+	assert.ok((await browser.box(PIN)).height < 60, "one line");
+	await shot("hidden-light");
+	await browser.click("[data-pinned-fold]");
+	await rows(3);
+	await press("Where is the key?");
 	await value(`${PIN} textarea`, "Under the pot");
-	// Its words lead to its card, where what was typed is.
+	// A link leads to its card, where what was typed is.
 	await browser.click("[data-pinned-title]");
 	await browser.wait(`!document.querySelector("${PIN}")?.textContent.includes("Where is the key?")`);
 	await value(`${THREAD} textarea`, "Under the pot");
-	await shot("led-back-light");
-	// And again, from the same address.
-	await scroll(500, `document.querySelector("${PIN}")?.textContent.includes("Where is the key?")`);
-	await browser.click("[data-pinned-title]");
-	await browser.wait(`!document.querySelector("${PIN}")?.textContent.includes("Where is the key?")`);
 	// The list still moves to it: a press waits, as a person's would.
 	await browser.evaluate("new Promise((done) => setTimeout(done, 700))");
 	await browser.click(`${THREAD} form:has(textarea) button[type=submit]`);
 	assert.deepEqual(await w.told(), { status: "resolved", text: "Under the pot" });
-	// The access, given from the pinned line alone.
-	await scroll(500, `document.querySelector("[data-pinned-position]")?.textContent === "1 of 2"`);
-	await browser.click("[data-pinned-next]");
-	await text("[data-pinned-position]", "2 of 2");
-	// Pressed before the card has loaded, the button unfolds it instead of opening its sheet.
-	await browser.wait(`document.querySelector("${PIN} [inert] button") !== null`);
-	await browser.click("[data-pinned-answer]");
+	// The access, given from here alone: Pi's sheet, from its card.
+	await scroll(500, `document.querySelectorAll("${PIN} [data-pinned-row]").length === 2`);
+	await press("Admin");
+	await browser.wait(
+		`document.querySelector("${PIN} [data-pinned-item] :not(li) button:not([data-pinned-row])") !== null`,
+	);
+	await browser.evaluate(
+		`[...document.querySelectorAll("${PIN} [data-pinned-item] button")].findLast((e) => e.closest("[inert]") === null && !e.matches("[data-pinned-row]")).click()`,
+	);
 	await browser.settled("[role=dialog]");
 	await browser.evaluate("[...document.querySelectorAll('[role=dialog] button')].at(-1).click()");
 	await there("[role=dialog]", false);
-	await there("[data-pinned-position]", false);
+	await rows(0);
 	await text(PIN, QUESTION);
 	clean();
 });
@@ -155,9 +167,9 @@ it("fits a phone, dark", async () => {
 	narrow = true;
 	w = await world({ viewport: PHONE, colorScheme: "dark" });
 	await w.asked();
-	await there(`${PIN} [data-pinned-answer]`);
-	await shot("folded-phone-dark");
-	await w.browser.click("[data-pinned-answer]");
+	await there(`${PIN} [data-pinned-count]`);
+	await shot("hidden-phone-dark");
+	await w.browser.click("[data-pinned-fold]");
 	await there(`${PIN}[data-unfolded]`);
 	await fits(PHONE.height);
 	assert.equal(await w.browser.evaluate("document.documentElement.scrollWidth"), PHONE.width);

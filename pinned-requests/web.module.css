@@ -25,48 +25,101 @@
 	inset-inline: 0;
 }
 
+.pinned[data-pinned-request] {
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
 .line {
 	display: flex;
 	flex: none;
 	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding-inline-end: var(--semantic-dimension-space-padding-x-large);
+}
+
+/* The whole line folds and unfolds, not its arrow alone. */
+.fold {
+	display: flex;
+	flex: 1;
+	align-items: center;
 	gap: var(--semantic-dimension-space-gap-small);
-	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-x-large);
-	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
-	border-radius: var(--semantic-dimension-radius-medium);
-}
-
-/* Over its card, the line is the head of the same box. */
-.pinned[data-unfolded] {
-	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
-	border-radius: var(--semantic-dimension-radius-medium);
-}
-
-.pinned[data-unfolded] .line {
+	margin: 0;
+	min-inline-size: 0;
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
 	border: 0;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+}
+
+.fold > svg {
+	flex: none;
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+@media (hover: hover) {
+	.fold:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.fold:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
 }
 
 .title {
-	flex: 1;
 	overflow: hidden;
 	min-inline-size: 0;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.position {
-	display: inline-flex;
+.toCard {
 	flex: none;
-	align-items: center;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-secondary);
 }
 
-.card {
-	overflow: auto;
+/* As the Questions tab's. */
+.count {
+	flex: none;
+	box-sizing: border-box;
+	block-size: var(--semantic-dimension-size-icon);
+	min-inline-size: var(--semantic-dimension-size-icon);
+	padding-inline: var(--semantic-dimension-space-padding-x-small);
+	border-radius: 1em;
+	background: var(--semantic-color-text-warning);
+	color: var(--semantic-color-background-canvas);
+	font: var(--semantic-typography-ui-tertiary);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+	line-height: var(--semantic-dimension-size-icon);
+	text-align: center;
+}
+
+.list {
+	margin: 0;
 	min-block-size: 0;
+	overflow: auto;
 	overscroll-behavior: contain;
+	padding: 0;
+	list-style: none;
+}
+
+/* Several: a hairline between each two. */
+.item > .line {
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+/* Nothing of it shows, but a card kept mounted. */
+.gone {
+	block-size: 0;
 }
 
 .card > .contents > * {

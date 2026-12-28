@@ -7,16 +7,20 @@ message box while its card is out of sight, to answer it there. For Pi Roam 1.12
 
 ![In dark](docs/open-dark.png)
 
-![The same question folded](docs/folded-light.png)
+![Three requests, one unfolded](docs/several-light.png)
 
-![On a phone, dark](docs/folded-phone-dark.png)
+![All hidden](docs/hidden-light.png)
+
+![On a phone, dark](docs/hidden-phone-dark.png)
 
 - It shows only while the conversation's own card is out of sight, and goes once the request is answered, declined,
   withdrawn or expired.
-- A question shows whole, as Pi's own card, in at most half of the window; the arrow folds it to a line. On a phone a tall
-  one starts folded. So does what is answered in a sheet: its words, and Review, which opens the sheet.
-- Several: the oldest first, with "1 of 3" and a button to the next.
-- What is typed in a question goes along between the two cards. Its words lead back to the card in the conversation.
+- The oldest shows whole, as Pi's own card, in at most half of the window. The head above it hides it without leaving the
+  message: one line stays, with the number of requests in the colour of warnings. Another press brings it back.
+- Several: a list of their words, one unfolded at a time. The head hides them all at once.
+- Hidden, they stay so from one session to the next, and a new one only adds to the number, until all are answered. On a
+  phone they start hidden.
+- What is typed in a question goes along between the two cards. A link leads back to the card in the conversation.
 
 ## How it works
 
@@ -32,7 +36,6 @@ Pi updates itself: a composer or a card of another shape is left alone, and noth
 
 - Only requests the reader may answer, among the newest 100 of their Inbox.
 - A subagent's request is pinned in the subagent's own view, not in the main conversation.
-- Pressed in the instant before its card has loaded, Review unfolds the card instead of opening the sheet.
 
 ## Install
 

@@ -16,14 +16,14 @@ const MINE = {};
 const REVISION = ["revision"] as const;
 /** The most a page of the Inbox gives, newest first. */
 const NEWEST = { limit: 100 };
-const NONE: readonly RequestView[] = [];
 
-export function useOpenRequests(session: SessionId, conversation: ConversationKey): readonly OpenRequest[] {
+/** `undefined` while the Inbox loads. */
+export function useOpenRequests(session: SessionId, conversation: ConversationKey): readonly OpenRequest[] | undefined {
 	const inbox = useHeld(RequestInbox, MINE, REVISION);
 	const held = inbox.kind === "ready" ? inbox.held : undefined;
 	const revision = held?.data.revision;
 	const { overlap } = useAction(held);
-	const [rows, setRows] = useState(NONE);
+	const [rows, setRows] = useState<readonly RequestView[]>();
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new revision is what makes the list worth reading again.
 	useEffect(() => {
 		if (held === undefined) return;
@@ -38,7 +38,7 @@ export function useOpenRequests(session: SessionId, conversation: ConversationKe
 	return useMemo(
 		() =>
 			rows
-				.flatMap(({ request, type, available, conversation: from }) =>
+				?.flatMap(({ request, type, available, conversation: from }) =>
 					available && from?.session === session && from.key === conversation && from.entry !== undefined
 						? [{ request, type, at: { session, conversation, entry: from.entry } }]
 						: [],

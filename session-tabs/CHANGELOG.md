@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.2]
+
+- The mark of a run at work turns in place in the sidebar and in the conversation too.
+
 ## [0.9.1]
 
 - The mark of a session at work turns in place: nothing slides in the tab any more.

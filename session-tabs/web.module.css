@@ -269,3 +269,49 @@
 .full [data-pane-group]:has(> [data-pane="transcript"]) > [data-pane-tabs] {
 	display: none;
 }
+
+/* Pi's moving mark elsewhere (the sidebar, a run under way in the conversation): its strip of pictures slides through its
+   window in WebKit, one and a half shown at once. The same six dots, cut out of a wheel of colours that turns behind
+   them: nothing moves sideways. By Pi's own mark on it. */
+span[aria-hidden][data-working] {
+	--mark-dots:
+		radial-gradient(circle at 31% 23%, #000 8%, transparent 10.5%),
+		radial-gradient(circle at 65% 23%, #000 8%, transparent 10.5%),
+		radial-gradient(circle at 65% 50%, #000 8%, transparent 10.5%),
+		radial-gradient(circle at 65% 77%, #000 8%, transparent 10.5%),
+		radial-gradient(circle at 31% 77%, #000 8%, transparent 10.5%),
+		radial-gradient(circle at 31% 50%, #000 8%, transparent 10.5%);
+
+	animation: none;
+	background: none;
+	-webkit-mask: var(--mark-dots);
+	mask: var(--mark-dots);
+	overflow: hidden;
+	position: relative;
+}
+
+span[aria-hidden][data-working]::before {
+	animation: wheel 800ms linear infinite;
+	background: conic-gradient(
+		rgb(241 190 88 / 0.3) 25%,
+		rgb(120 181 212 / 0.45) 45%,
+		rgb(120 181 212 / 0.85) 78%,
+		#f08f88 84% 97%,
+		rgb(241 190 88 / 0.3)
+	);
+	content: "";
+	inset: -25%;
+	position: absolute;
+}
+
+@keyframes wheel {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	span[aria-hidden][data-working]::before {
+		animation: none;
+	}
+}

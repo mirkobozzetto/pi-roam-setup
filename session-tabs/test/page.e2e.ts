@@ -184,6 +184,7 @@ const marked = (session: SessionId, privacy: "private" | "public" | undefined, l
 			each?.dataset.privacy === ${JSON.stringify(privacy)}
 			&& (getComputedStyle(each).boxShadow !== "none") === ${privacy !== undefined}
 			&& each.querySelector("[data-provider-mark]")?.dataset.providerMark === "${logo}")
+			&& line.querySelector("[data-sidebar-privacy]")?.dataset.sidebarPrivacy === ${JSON.stringify(privacy)}
 			&& tab.querySelector("[data-session-mark=private],[data-session-mark=public]")?.dataset.sessionMark === ${JSON.stringify(privacy)};
 	})()`);
 /** Whether the sidebar's row of `project` has the chip in its folder's place. */

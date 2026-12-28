@@ -46,7 +46,7 @@ here, and the mark can't say otherwise. Public is what Pi makes a session at fir
 come in. A project's own Private is not counted: a session in it that is not Private itself stays green, as the project's
 people do see it.
 
-The sidebar outlines the session's line the same way, with the same words on hover, and Pi's own lock on a private one. A
+The sidebar outlines the session's line the same way, with the globe or the lock beside the logo and the same words on hover. A
 project whose sessions all run on local models, those of the projects inside it too, has a chip in its folder's place.
 
 The logo comes from the first name known in the model's identifier: `deepseek-r1-distill-qwen` is DeepSeek's. An alias

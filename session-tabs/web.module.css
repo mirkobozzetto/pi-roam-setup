@@ -113,7 +113,37 @@
 }
 
 .privacy {
+	--privacy-size: calc(0.8 * var(--semantic-dimension-size-icon));
+
 	color: var(--privacy);
+}
+
+.privacy.mark {
+	block-size: var(--privacy-size);
+	inline-size: var(--privacy-size);
+}
+
+/* In the sidebar, the globe or the lock beside the logo: Pi's column for one icon grows for the second. The attribute
+   twice, to win over Pi's own columns. */
+.sidebar [data-privacy][data-privacy] {
+	--privacy-size: calc(0.8 * var(--semantic-dimension-size-icon));
+
+	grid-template-columns:
+		calc(var(--semantic-dimension-size-icon) + var(--privacy-size) + var(--semantic-dimension-space-gap-x-small))
+		minmax(0, 1fr) fit-content(40%);
+}
+
+.sidebar .privacy {
+	block-size: var(--privacy-size);
+	display: inline-flex;
+	flex: none;
+	inline-size: var(--privacy-size);
+	margin-inline-start: var(--semantic-dimension-space-gap-x-small);
+}
+
+.sidebar .privacy > svg {
+	block-size: 100%;
+	inline-size: 100%;
 }
 
 /* In the sidebar: a session that asks something, whichever project's. */

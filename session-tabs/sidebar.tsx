@@ -16,7 +16,15 @@ import {
 	type Writable,
 } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
-import { Components, MemoryIcon, pageHold, useMessages, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import {
+	Components,
+	LockIcon,
+	MemoryIcon,
+	PublicIcon,
+	pageHold,
+	useMessages,
+	useRegistry,
+} from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, type RailRow, RailView } from "@earendil-works/pi-roam/v1/web/coding";
 import { type ComponentType, createContext, type ReactNode, use, useLayoutEffect, useMemo, useState } from "react";
 import { AccountLogo, isLocal, type Privacy, useAccount, usePrivacy, useProviders } from "./account.tsx";
@@ -175,7 +183,8 @@ function LocalProject({
 	return null;
 }
 
-/** Marks the whole line it is drawn in, which is Pi's: on the element itself, so that no `:has()` looks for it. */
+/** A globe or a lock beside the logo, and the outline of the whole line, which is Pi's: on the element itself, so that no
+ * `:has()` looks for it. */
 function LineMark({ privacy }: { readonly privacy: Privacy }) {
 	const { t } = useMessages(messages);
 	const words = t(privacy);
@@ -190,7 +199,11 @@ function LineMark({ privacy }: { readonly privacy: Privacy }) {
 			line.removeAttribute("title");
 		};
 	}, [at, privacy, words]);
-	return <span hidden ref={setAt} />;
+	return (
+		<span aria-hidden="true" className={styles.privacy} data-sidebar-privacy={privacy} ref={setAt}>
+			{privacy === "private" ? <LockIcon /> : <PublicIcon />}
+		</span>
+	);
 }
 
 function SessionLogo({ row }: { readonly row: RailRow }) {

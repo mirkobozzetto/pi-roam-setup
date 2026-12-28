@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.12.1]
+
+- In the sidebar, a globe or a lock beside the model's logo says whether a session on a local model is public or private.
+  Both are larger, in the tabs too.
+
 ## [0.12.0]
 
 - A session on a local model is outlined in its tab and in the sidebar, red while it is private and green while it is not,

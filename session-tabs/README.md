@@ -15,7 +15,7 @@ session.
   opens another.
 - Each tab starts with the logo of its model's provider, Claude's in its brand's colour. It follows a change of model or
   account. A provider without a logo leaves no gap. On hover: the model, the account's name and the state in words.
-- After the name, a shape says what the session is doing: Pi's moving mark at work, a question mark while it waits for
+- After the name, a shape says what the session is doing: Pi's six turning dots at work, a question mark while it waits for
   your answer to a question, a blue dot for an answer not read yet, a circled exclamation mark when it failed.
 - Before the sessions, set apart by a hairline, come the project's boards: Kanbanestrator's kanban boards, where that
   plugin is installed, then the HTML widgets. They live in the project itself, not in a session. They are its overview

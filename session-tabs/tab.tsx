@@ -14,11 +14,11 @@ import {
 	SessionMark,
 	useFailureWords,
 } from "@earendil-works/pi-roam/v1/web/sessions";
-import { WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { memo } from "react";
 import { AccountLogo, useAccount } from "./account.tsx";
 import { messages } from "./messages.ts";
 import styles from "./web.module.css";
+import { WorkingDots } from "./working-dots.tsx";
 
 const HINT_DELAY_MS = 300;
 
@@ -85,7 +85,7 @@ export const SessionTab = memo(function SessionTab({
 });
 
 /**
- * What the session is doing, each state a shape of its own: at work (the sidebar's moving mark), a question open for the
+ * What the session is doing, each state a shape of its own: at work (the sidebar's six dots, turning), a question open for the
  * person, an answer not read yet, or failed; nothing while there is nothing to say. A failed one takes an icon, as Pi's
  * mark for it is the unread dot in another colour.
  */
@@ -97,7 +97,7 @@ function Marks({ status, asks }: Pick<TabProps, "status" | "asks">) {
 		<>
 			{state === "working" ? (
 				<span aria-label={say("markWorking")} className={styles.mark} data-session-mark="working" role="img">
-					<WorkingMark working />
+					<WorkingDots />
 				</span>
 			) : null}
 			{state === "failed" ? (

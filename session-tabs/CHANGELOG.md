@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.1]
+
+- The mark of a session at work turns in place: nothing slides in the tab any more.
+
 ## [0.9.0]
 
 - A session whose name ends with "main" is a project's main one too, as one ending with "principal" already was.

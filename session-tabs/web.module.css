@@ -130,6 +130,75 @@
 	inline-size: 100%;
 }
 
+/* Pi's moving mark, its six dots drawn in place. Pi's own slides a strip of pictures behind a window: in the title bar,
+   where a tab's end falls between two pixels, the slide can show. Colours and timing are the strip's. */
+.dots {
+	--head: #e48a7a;
+	--tail: #4f8eb3;
+	--rest: #eab65d;
+}
+
+[data-color-scheme="dark"] .dots {
+	--head: #f08f88;
+	--tail: #78b5d4;
+	--rest: #f1be58;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme]) .dots {
+		--head: #f08f88;
+		--tail: #78b5d4;
+		--rest: #f1be58;
+	}
+}
+
+.mark > .dots {
+	block-size: var(--semantic-dimension-size-x-small);
+	flex: none;
+	inline-size: var(--semantic-dimension-size-x-small);
+}
+
+.dots > circle {
+	animation: dot 800ms linear infinite;
+	animation-delay: calc(var(--turn) * 800ms / 6 - 800ms);
+	fill: var(--tail);
+	opacity: 0.5;
+}
+
+@keyframes dot {
+	0%,
+	100% {
+		fill: var(--head);
+		opacity: 1;
+		r: 2.3px;
+	}
+
+	12% {
+		fill: var(--tail);
+		opacity: 0.77;
+		r: 1.9px;
+	}
+
+	45% {
+		fill: var(--tail);
+		opacity: 0.37;
+		r: 1.7px;
+	}
+
+	60%,
+	88% {
+		fill: var(--rest);
+		opacity: 0.22;
+		r: 1.7px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dots > circle {
+		animation: none;
+	}
+}
+
 .failed {
 	color: var(--semantic-color-icon-negative);
 }

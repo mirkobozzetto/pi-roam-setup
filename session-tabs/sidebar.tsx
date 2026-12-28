@@ -1,5 +1,5 @@
 // The sidebar's sessions as the tabs show them: their account's logo before the name, a project's in the tabs' order, and
-// a drag to reorder them, a dot on the logo of one that asks something, and the outline of one on a local model. A project
+// a drag to reorder them, a dot on the logo of one that asks something, and a globe or a lock beside that of one on a local model. A project
 // with no other sessions has a chip for its folder. All of it is here: without `sidebar(host, self)` in web.tsx, the
 // sidebar is Pi's own.
 //
@@ -183,8 +183,8 @@ function LocalProject({
 	return null;
 }
 
-/** A globe or a lock beside the logo, and the outline of the whole line, which is Pi's: on the element itself, so that no
- * `:has()` looks for it. */
+/** A globe or a lock beside the logo, and the word on the whole line, which is Pi's: its column grows by it and its title
+ * says it. On the element itself, so that no `:has()` looks for it. */
 function LineMark({ privacy }: { readonly privacy: Privacy }) {
 	const { t } = useMessages(messages);
 	const words = t(privacy);

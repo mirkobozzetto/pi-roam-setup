@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.12.2]
+
+- No outline around a session on a local model: the globe or the lock says it alone.
+
 ## [0.12.1]
 
 - In the sidebar, a globe or a lock beside the model's logo says whether a session on a local model is public or private.

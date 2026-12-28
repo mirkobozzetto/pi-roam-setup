@@ -15,8 +15,8 @@ session.
   opens another.
 - Each tab starts with the logo of its model's provider, Claude's in its brand's colour. It follows a change of model or
   account. On hover: the model, the account's name and the state in words.
-- A session on a local model, one of a "Compatible endpoint", is outlined: red with a lock while it is private, green
-  with a globe while it is not. Its logo is its model's, sparkles where the model's name says no maker. See
+- A session on a local model, one of a "Compatible endpoint", has a red lock while it is private and a green
+  globe while it is not. Its logo is its model's, sparkles where the model's name says no maker. See
   [Local models](#local-models).
 - After the name, a shape says what the session is doing: Pi's six turning dots at work, a question mark while it waits for
   your answer to a question, a blue dot for an answer not read yet, a circled exclamation mark when it failed.
@@ -46,15 +46,15 @@ here, and the mark can't say otherwise. Public is what Pi makes a session at fir
 come in. A project's own Private is not counted: a session in it that is not Private itself stays green, as the project's
 people do see it.
 
-The sidebar outlines the session's line the same way, with the globe or the lock beside the logo and the same words on hover. A
+The sidebar has the same globe or lock beside the logo, and the same words on hover. A
 project whose sessions all run on local models, those of the projects inside it too, has a chip in its folder's place.
 
 The logo comes from the first name known in the model's identifier: `deepseek-r1-distill-qwen` is DeepSeek's. An alias
 that names no maker has the sparkles.
 
 "Local" means Pi's kind for a server given by its address, such as Ollama or LM Studio. It may as well be a gateway far
-away: Pi shows that address to an Admin alone, so this plugin can't tell them apart. Sessions on any other account have no
-outline, Private or not.
+away: Pi shows that address to an Admin alone, so this plugin can't tell them apart. Sessions on any other account have
+neither, Private or not.
 
 ## Keys
 

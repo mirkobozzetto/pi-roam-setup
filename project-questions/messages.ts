@@ -13,7 +13,7 @@ export const messages = projectQuestionsPlugin.messages({
 	fr: {
 		questions: "Questions",
 		waiting: (count: number) => `Questions, ${count} en attente de votre réponse`,
-		subtitle: "Ce que les sessions de ce projet vous demandent, la plus ancienne en premier",
+		subtitle: "Les questions des sessions de ce projet, la plus ancienne en premier",
 		none: "Rien n'attend votre réponse.",
 		unnamed: "Nouvelle session",
 	},

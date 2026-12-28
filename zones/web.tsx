@@ -1,5 +1,5 @@
 // The pane in use shows a line, and Pi's own pane keys (go to a pane, zoom it, close it) work in two places that keep
-// their keys to themselves: a widget's frame, and a terminal for Ctrl+Space, which types a control character there.
+// their keys to themselves: a widget's frame, and a terminal for Ctrl+Space and Ctrl+Tab, which it takes for itself.
 
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { pageHold } from "@earendil-works/pi-roam/v1/web";
@@ -59,7 +59,7 @@ function heard(event: MessageEvent) {
 }
 
 /**
- * Ctrl+Space in a terminal: pressed on its pane instead. So is a pane key the page hears for a widget: a press right as
+ * Ctrl+Space or Ctrl+Tab in a terminal: pressed on its pane instead. So is a pane key the page hears for a widget: a press right as
  * the widget shows may leave the browser's keys with the page, though the widget has the focus.
  */
 function kept(event: KeyboardEvent) {
@@ -67,7 +67,7 @@ function kept(event: KeyboardEvent) {
 	if (at instanceof HTMLIFrameElement) {
 		if (!isTaken(event)) return;
 	} else {
-		if (!event.ctrlKey || event.metaKey || event.altKey || event.code !== "Space") return;
+		if (!event.ctrlKey || event.metaKey || event.altKey || !["Space", "Tab"].includes(event.code)) return;
 		if (!(at instanceof HTMLTextAreaElement) || at.closest("[data-composer]")) return;
 	}
 	if (bodyAround(at) === undefined) return;

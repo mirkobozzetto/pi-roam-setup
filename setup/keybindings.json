@@ -22,6 +22,9 @@
 	"pi.layout.focus-down": { "add": ["ctrl+space j", "mod+alt+down"] },
 	"pi.layout.focus-up": { "add": ["ctrl+space k", "mod+alt+up"] },
 	"pi.layout.focus-right": { "add": ["ctrl+space l", "mod+alt+right"] },
+	// The tabs inside the pane in use, as a browser's.
+	"pi.layout.next-tab": { "add": ["ctrl+tab"] },
+	"pi.layout.previous-tab": { "add": ["ctrl+shift+tab"] },
 	"pi.layout.split-right": { "add": ["ctrl+space v"] },
 	"pi.layout.split-down": { "add": ["ctrl+space [Equal]"] },
 	"pi.layout.zoom": { "add": ["ctrl+space z"] },

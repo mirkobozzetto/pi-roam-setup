@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 const APPLE = process.platform === "darwin";
-const [ALT, CTRL, META] = [1, 2, 4];
+const [ALT, CTRL, META, SHIFT] = [1, 2, 4, 8];
 const MOD = APPLE ? META : CTRL;
 /** A real key, to whatever has the focus, a frame included. */
 async function press(key: string, code: string, windowsVirtualKeyCode: number, modifiers = 0) {
@@ -103,5 +103,40 @@ it("hears the same keys from a widget, which keeps the focus", async () => {
 	await press("w", "KeyW", 87, META);
 	await groups(1);
 	await browser.wait(`document.querySelector('[data-session-tab="${gate}"][aria-current]') !== null`);
+	assert.deepEqual(browser.errors, []);
+});
+
+it("walks through the tabs of a pane, from a terminal and from a widget", async () => {
+	const { gate } = await start();
+	const { browser } = w;
+	const tab = (back = false) => press("Tab", "Tab", 9, CTRL | (back ? SHIFT : 0));
+	// The terminal moved up into the chat's pane: two tabs there.
+	await browser.click("[data-message]");
+	await press(" ", "Space", 32, CTRL);
+	await press("a", "KeyA", 65);
+	await groups(2);
+	await browser.wait(`document.activeElement.matches("textarea")`);
+	await press(";", "Semicolon", 186, MOD);
+	await press("ArrowUp", "ArrowUp", 38, SHIFT);
+	await groups(1);
+	await onChat(false);
+	await browser.click("[data-pane-body] textarea");
+	await tab();
+	await onChat();
+	await tab(true);
+	await onChat(false);
+	await tab();
+	await onChat();
+	await browser.click("[data-message]");
+	// A widget opened as one more tab of that pane.
+	const { thing } = await w.board(gate, "Seeds", "<!doctype html><title>Seeds</title><p>Seeds");
+	await w.page.open(`/at/w/${gate}/-/~thing/${thing}`);
+	await browser.wait(`document.querySelector("[data-pane-body] iframe") !== null`);
+	await browser.click("[data-pane-body] iframe");
+	await browser.wait(`document.activeElement.tagName === "IFRAME"`);
+	await tab(true);
+	await browser.wait(`document.querySelector("[data-pane-body] iframe")?.checkVisibility() !== true`);
+	await tab();
+	await browser.wait(`document.querySelector("[data-pane-body] iframe")?.checkVisibility() === true`);
 	assert.deepEqual(browser.errors, []);
 });

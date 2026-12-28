@@ -8,11 +8,11 @@ export const KEYS_CHANNEL = "mirko.zones";
 export type FrameKey = Pick<KeyboardEventInit, "key" | "code" | "metaKey" | "ctrlKey" | "altKey" | "shiftKey">;
 
 /**
- * The keys taken from a widget: Ctrl+Space, and with Cmd those of panes, tabs and the menu; not those of editing. Run in
+ * The keys taken from a widget: Ctrl+Space, Ctrl+Tab, and with Cmd those of panes, tabs and the menu; not those of editing. Run in
  * the page and, by its source, in the frame: it reads nothing but `key`.
  */
 export const isTaken = (key: FrameKey) => {
-	if (key.ctrlKey && key.code === "Space") return true;
+	if (key.ctrlKey && (key.code === "Space" || key.code === "Tab")) return true;
 	if (!key.metaKey) return false;
 	const arrow = key.key?.startsWith("Arrow") === true;
 	if (key.altKey) return arrow;

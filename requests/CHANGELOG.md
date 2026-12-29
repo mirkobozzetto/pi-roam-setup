@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0]
+
+- Agents' scripts and checks run without a variable at Pi's start. A plugin that guards `bash` has to read them too: see
+  the README's Limits.
+- A check runs only if an agent gave it through its tools, never one written in `requests.json` by hand. `watches` are gone.
+
 ## [0.5.0]
 
 - The tab and its number are the project's: only what its sessions and those of the projects inside it asked, put in or run.

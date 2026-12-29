@@ -354,6 +354,20 @@ text(${tried(`tools.mirko__requests__run({ title: "Told", command: "true" })`)})
 	assert.deepEqual(w.server.errors, []);
 });
 
+it("takes the lines of the file's main session, Private too", async () => {
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const main = await w.session(project, "Garden main");
+	await w.setPrivate(main, true);
+	writeFileSync(bookFile(), JSON.stringify({ main, todo: [], waiting: [] }));
+	await acts(project, main, `await tools.mirko__requests__wait({ what: "The seeds", who: "Bea" });`);
+	assert.deepEqual(
+		book().waiting.map(({ what }) => what),
+		["The seeds"],
+	);
+	assert.deepEqual(w.server.errors, []);
+});
+
 it("gives agents no way to run a command unless Pi was started so", async () => {
 	delete process.env.PI_REQUESTS_COMMANDS;
 	w = await world({ plugins: [...BESIDE, ROOT] });

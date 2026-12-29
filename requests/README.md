@@ -72,7 +72,7 @@ Where the part has another shape, no tab is offered and nothing else changes.
   plugin that guards `bash` by its name doesn't read them until it knows `mirko__requests__run`, and the `check` of
   `mirko__requests__wait` and `__change`. Once it does, start Pi with `PI_REQUESTS_COMMANDS=on`.
 - `run` and checks need a conversation that runs commands on the machine Pi runs on. A Private session has no part in
-  Requests: every session's agents read it.
+  Requests, every session's agents read it, unless the file names it as its `main`.
 - The lists but Questions are the owners' alone.
 - Not on Windows, which has no process groups.
 - One Pi at a time on a folder: two would check and tell twice.

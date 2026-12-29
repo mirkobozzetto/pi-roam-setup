@@ -107,6 +107,11 @@ export class Desk {
 		void this.#deliver();
 	}
 
+	/** The session the file names as the main one, told of what has no session of its own. */
+	main(): SessionId | undefined {
+		return this.#read().book?.main;
+	}
+
 	/** Ends the rounds' timers. The scripts go on: the next desk on this folder picks them up. */
 	close(): void {
 		this.#closed = true;

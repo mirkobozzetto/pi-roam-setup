@@ -100,9 +100,12 @@ export default defineFacet((host) => {
 		AgentsDesk,
 		(_params, _principal, { session }, self) => {
 			const { info } = self.get(Workspace, { workspace: session });
-			/** What a Private session knows stays in it: the lines are read by every other session's agents. */
+			/**
+			 * What a Private session knows stays in it: the lines are read by every other session's agents. The main one is
+			 * let in, named by a person in the file: one with a role outside itself is always Private.
+			 */
 			const shared = () => {
-				if (!info.value.present || info.value.private)
+				if (!info.value.present || (info.value.private && session !== at().main()))
 					throw forbidden("requests: a Private session has no part in Requests, which every session reads");
 				return at();
 			};

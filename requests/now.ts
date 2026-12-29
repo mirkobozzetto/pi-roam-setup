@@ -21,12 +21,12 @@ export function useNow(ms: number): number {
 	return now;
 }
 
-/** "12 min. ago", "yesterday", in the reader's language. */
+/** "now", "12 min. ago", "yesterday", in the reader's language. */
 export function agoWords(at: number, now: number, locale: string | undefined): string {
 	let count = Math.max(0, Math.floor((now - at) / MINUTE));
 	const words = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" });
 	for (const [unit, most] of UNITS) {
-		if (count < most) return words.format(count === 0 && unit === "minute" ? 0 : -count, unit);
+		if (count < most) return count === 0 ? words.format(0, "second") : words.format(-count, unit);
 		count = Math.floor(count / most);
 	}
 	return "";

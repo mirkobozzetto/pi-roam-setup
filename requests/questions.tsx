@@ -20,13 +20,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { messages } from "./messages.ts";
 import { agoWords, useNow } from "./now.ts";
 import { focusIn, sendsWithEnter, useOnward, type Where } from "./onward.ts";
-import type { Place } from "./open-requests.ts";
+import type { Places } from "./open-requests.ts";
 import styles from "./web.module.css";
 
 const LEAVES_MS = 2_400;
 const NO_SHEET = () => {};
-
-type Places = ReadonlyMap<WorkspaceId, Place> | undefined;
 
 export function QuestionRows({
 	rows,

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.0]
+
+- The tab and its number are the project's: only what its sessions and those of the projects inside it asked, put in or run.
+
 ## [0.4.0]
 
 - Project questions is now **Requests**: beside the questions, of every project now, the tab has what only you can do, who

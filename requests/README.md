@@ -1,7 +1,10 @@
 # Requests
 
 A tab that stays, before a project's boards and sessions, with all that waits: for your answer, for something only you can
-do, for someone or a day, and the scripts at work. The same from every project. For Pi Roam 1.12.
+do, for someone or a day, and the scripts at work. For Pi Roam 1.12.
+
+Each project has its own: what its sessions asked, put in or run, and those of the projects inside it. An archived
+session's lines go where the file's `main` session is, and what belongs to no project shows in all of them.
 
 ![The four lists, dark](docs/lines-dark.png)
 
@@ -15,7 +18,7 @@ do, for someone or a day, and the scripts at work. The same from every project. 
 A settled line says so, then leaves by itself. The tab's number counts what waits for you alone: questions and things to
 do. No sound, nothing that moves. `mod+w` goes back to the last session and closes nothing.
 
-![Questions of two projects, light](docs/six-light.png)
+![A project's questions, light](docs/five-light.png)
 
 ![A script at work, dark](docs/script-dark.png)
 

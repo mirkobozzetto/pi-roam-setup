@@ -1,4 +1,4 @@
-// What the tab shows: its name and how much waits for the person alone, questions and things to do, no number for none.
+// What the tab shows: its name and how much waits there for the person alone, questions and things to do, no number for none.
 // The row and the tab's look are session-tabs', which draws this component wherever a project's tabs show.
 
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
@@ -31,8 +31,9 @@ export const OpenRequestsPage: Command = {
 export function Tab({ project, shown, className }: TabProps) {
 	const { t, locale } = useMessages(messages);
 	const links = useLinks();
-	const open = useOpenRequests(usePlaces());
-	const { shown: desk } = useDesk();
+	const places = usePlaces();
+	const open = useOpenRequests(project, places);
+	const { shown: desk } = useDesk(project, places);
 	const questions = open.kind === "ready" ? open.rows.length : 0;
 	const count = questions + (desk?.todo.filter(({ done }) => !done).length ?? 0);
 	useCommand(OpenRequestsPage, () => links.open(...requestsAt(project)));

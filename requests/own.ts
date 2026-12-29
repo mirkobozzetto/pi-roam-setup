@@ -22,18 +22,18 @@ import {
 import { Check, Clock, Command, Day, LineId, Minutes, Words } from "./lines.ts";
 import { requestsPlugin } from "./plugin.ts";
 
-/** Something to do, as the page shows it: who is told once done, and whether it was just ticked and leaves in a moment. */
+/** Something to do, as the page shows it: `session`, told once done, and whether it was just ticked and leaves in a moment. */
 export const TodoRow = obj({
 	line: LineId,
 	what: str(),
 	why: str(),
 	ticket: str(),
-	tells: union([nul(), SessionId]),
+	session: union([nul(), SessionId]),
 	done: bool(),
 });
 export type TodoRow = Static<typeof TodoRow>;
 
-/** Something waited for: `who`, `on` or `once` has words. `bad`: its last check wasn't good. */
+/** Something waited for: `who`, `on` or `once` has words. `session` is told; `bad`: its last check wasn't good. */
 export const WaitRow = obj({
 	line: LineId,
 	what: str(),
@@ -43,6 +43,7 @@ export const WaitRow = obj({
 	once: str(),
 	since: str(),
 	ticket: str(),
+	session: union([nul(), SessionId]),
 	bad: bool(),
 });
 export type WaitRow = Static<typeof WaitRow>;
@@ -62,11 +63,13 @@ export const ScriptRow = obj({
 });
 export type ScriptRow = Static<typeof ScriptRow>;
 
-/** All the page shows but the questions, which are Pi's own requests. */
+/** All the page shows but the questions, which are Pi's own requests. Each page keeps its project's. */
 export const Shown = obj({
 	todo: arr(TodoRow),
 	waiting: arr(WaitRow),
 	scripts: arr(ScriptRow),
+	/** The session the file names as its main one. */
+	main: union([nul(), SessionId]),
 	/** When a check last answered. */
 	looked: union([nul(), EpochMs]),
 	/** What a ticket's name follows in its address (`""`: nowhere). */
@@ -78,7 +81,7 @@ export type Shown = Static<typeof Shown>;
 
 /** The page's hold. Owners only: it shows what agents of every project wrote. */
 export const RequestsDesk = requestsPlugin.remote("desk", {
-	version: 1,
+	version: 2,
 	params: {},
 	hostAddress: () => Server(),
 	admission: obj({}),

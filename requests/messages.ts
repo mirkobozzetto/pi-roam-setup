@@ -15,7 +15,7 @@ export const messages = requestsPlugin.messages({
 	en: {
 		requests: "Requests",
 		waitingForYou: (count: number) => `Requests, ${count} waiting for you`,
-		subtitle: "What waits for an answer, for you or for a day, in all your projects",
+		subtitle: "What waits for an answer, for you or for a day, in this project",
 		questions: "Questions",
 		questionsAre: "I need your answer",
 		noQuestion: "No question.",
@@ -74,7 +74,7 @@ export const messages = requestsPlugin.messages({
 	fr: {
 		requests: "Requests",
 		waitingForYou: (count: number) => `Requests, ${count} en attente de toi`,
-		subtitle: "Ce qui attend une réponse, un geste ou une date, dans tous tes projets",
+		subtitle: "Ce qui attend une réponse, un geste ou une date, dans ce projet",
 		questions: "Questions",
 		questionsAre: "J'ai besoin de ta réponse",
 		noQuestion: "Aucune question.",

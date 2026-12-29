@@ -136,7 +136,7 @@ export default defineFacet((host) => {
 	);
 });
 
-const NOTHING: Shown = { todo: [], waiting: [], scripts: [], looked: null, tickets: "", trouble: "" };
+const NOTHING: Shown = { todo: [], waiting: [], scripts: [], main: null, looked: null, tickets: "", trouble: "" };
 
 /** The id places the words once, also where the server stopped before it forgot them. */
 async function sendTo(host: Host<PiRoamPrincipal>, session: SessionId, text: string, id: string): Promise<void> {

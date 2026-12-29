@@ -129,7 +129,7 @@ export class Desk {
 				what,
 				why,
 				ticket,
-				tells: tell ?? book.main ?? null,
+				session: tell ?? book.main ?? null,
 				done: this.#ticked.has(id),
 			})),
 			waiting: inOrder(book.waiting).map((line) => ({
@@ -141,12 +141,14 @@ export class Desk {
 				once: line.once ?? "",
 				since: line.since ?? "",
 				ticket: line.ticket ?? "",
+				session: line.tell ?? book.main ?? null,
 				bad: line.last?.good === false,
 			})),
 			scripts: [
 				...[...this.#left.values()].map(({ row }) => row),
 				...this.#scripts.list().flatMap((script) => (isQuick(script) ? [] : [rowOf(script, null)])),
 			].sort((a, b) => a.startedAt - b.startedAt),
+			main: book.main ?? null,
 			looked: looks.length === 0 ? null : (Math.max(...looks) as EpochMs),
 			tickets: book.tickets ?? "",
 			trouble,

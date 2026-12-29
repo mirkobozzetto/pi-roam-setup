@@ -1,8 +1,7 @@
-// The page of all that waits, the same from every project: the questions, what only the person can do, what is waited
+// The page of all that waits in a project and those inside it: the questions, what only the person can do, what is waited
 // for, and the scripts at work. A line that is settled says so, then leaves by itself.
 
 import { Button, Checkbox, Link } from "@earendil-works/elanor-react";
-import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import {
 	ChevronRightIcon,
 	ErrorLine,
@@ -16,18 +15,16 @@ import { type DeskHold, useDesk } from "./desk-hold.ts";
 import { ChecklistIcon } from "./icon.tsx";
 import { endWords, messages } from "./messages.ts";
 import { agoWords, daysTo, timeOf, useNow } from "./now.ts";
-import { type Place, useOpenRequests, usePlaces } from "./open-requests.ts";
+import { type Places, useOpenRequests, usePlaces } from "./open-requests.ts";
 import type { ScriptRow, TodoRow, WaitRow } from "./own.ts";
 import { QuestionRows } from "./questions.tsx";
 import styles from "./web.module.css";
 
-type Places = ReadonlyMap<WorkspaceId, Place> | undefined;
-
 export function Requests({ workspace }: WorkspaceViewProps) {
 	const { t, locale } = useMessages(messages);
 	const places = usePlaces();
-	const open = useOpenRequests(places);
-	const desk = useDesk();
+	const open = useOpenRequests(workspace, places);
+	const desk = useDesk(workspace, places);
 	const { shown } = desk;
 	const now = useNow(30_000);
 	return (
@@ -44,7 +41,7 @@ export function Requests({ workspace }: WorkspaceViewProps) {
 						words={t("questionsAre")}
 					>
 						{open.kind === "ready" ? (
-							<QuestionRows places={places} project={workspace} rows={open.rows} />
+							<QuestionRows key={workspace} places={places} project={workspace} rows={open.rows} />
 						) : open.kind === "failed" ? (
 							<li className={styles.none}>
 								<ErrorLine text={open.error} />
@@ -156,8 +153,8 @@ function Todo({
 }) {
 	const { t } = useMessages(messages);
 	const id = useId();
-	const { line, what, why, ticket, tells, done } = row;
-	const told = tells === null ? "" : ` ${t("told", places?.get(tells)?.name ?? "")}`;
+	const { line, what, why, ticket, session, done } = row;
+	const told = session === null ? "" : ` ${t("told", places?.get(session)?.name ?? "")}`;
 	return (
 		<li className={styles.todo} data-done={done ? "" : undefined} data-todo={line}>
 			<div>

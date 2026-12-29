@@ -107,14 +107,15 @@ export async function world(
 			const { agent, main } = await agentOf(session, ctx);
 			await withTicks(agent, "configure")!.setModel({ conversation: main, model }, ctx);
 		});
-	const project = (name: string) =>
+	/** Makes a project, inside `within` if given. */
+	const project = (name: string, within?: WorkspaceId) =>
 		asServer(async (ctx) => {
 			const things = await ctx.get(Things, {});
 			const input = { folder: ids.folder(server.home) };
 			const made = await makeWorkspace(
 				things,
 				Project,
-				{ workspace: await things.pi({}, ctx), name, input, by },
+				{ workspace: within ?? (await things.pi({}, ctx)), name, input, by },
 				ctx,
 			);
 			return made.workspace;
@@ -177,6 +178,12 @@ export async function world(
 			asServer(async (ctx) =>
 				makeThing(await ctx.get(Things, {}), WidgetKind, { workspace, name, input: { html }, by }, ctx),
 			),
+		/** Archives `session`, which is in `project`. */
+		archive: (project: WorkspaceId, session: SessionId) =>
+			asPerson(async (ctx) => {
+				const place = await ctx.get(Workspace, { workspace: project });
+				await withTicks(place, "move")!.archiveWorkspace({ workspace: session, archived: true }, ctx);
+			}),
 		/** Waits until the server holds `session` archived, or live again. */
 		archived: async (session: SessionId, is: boolean) => {
 			const store = await thingsStore(server.host, context);

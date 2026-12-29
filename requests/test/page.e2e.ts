@@ -147,20 +147,20 @@ it("stays with no question, then shows one asked meanwhile, and goes back with t
 const ACCESS = "To put the tools back.";
 const ADMIN = "Admin for an agent";
 const BENCH = "Which wood for the bench?";
-const SIX = [GATE.question, BENCH, LONG.question, KEY.question, HOSE.question, ADMIN];
-/** Five sessions of a project that ask, and one of another project; answers the project's main session. */
-async function garden(account?: "anthropic"): Promise<SessionId> {
+const FIVE = [GATE.question, LONG.question, KEY.question, HOSE.question, ADMIN];
+/** Five sessions of a project that ask, and one of another project; answers the project's main session and that one. */
+async function garden(account?: "anthropic"): Promise<{ readonly main: SessionId; readonly bench: SessionId }> {
 	const project = await w.project("Garden");
 	const main = await w.session(project, "Garden main", "anthropic");
 	await asking(project, "gate", ask(GATE), account);
 	const other = ask({ question: BENCH, why: "The saw is free." });
-	await asking(await w.project("Workshop"), "bench", other, account);
+	const bench = await asking(await w.project("Workshop"), "bench", other, account);
 	await asking(project, "pear tree", ask(LONG), account);
 	await asking(project, "shed", ask(KEY), account);
 	await asking(project, "watering", ask(HOSE), account);
 	const access = JSON.stringify({ workspace: project, why: ACCESS });
 	await asking(project, "compost", `await tools.pi__things__workspace__ask_elevation(${access});`, account);
-	return main;
+	return { main, bench };
 }
 const at = (index: number) => `${PAGE} [data-question]:nth-of-type(${index})`;
 /** A list's own words, once they are these. */
@@ -171,40 +171,42 @@ const book = (): Book => JSON.parse(readFileSync(bookFile(), "utf8"));
 const shownTab = (name: string) =>
 	holds(`document.querySelector("[data-session-tab][aria-current]")?.textContent.startsWith("${name}")`);
 
-it("lists every open question of every project, the oldest first, one unfolded at a time", async () => {
+it("lists the project's open questions, the oldest first, one unfolded at a time", async () => {
 	w = await world({ plugins: [...BESIDE, ROOT] });
-	const main = await garden("anthropic");
+	const { main, bench } = await garden("anthropic");
 	await w.open(main);
-	await counts(6);
+	await counts(5);
 	await openPage();
-	await lists(SIX);
+	await lists(FIVE);
 	const unfolded = () =>
 		w.browser.evaluate(
 			`[...document.querySelectorAll("${PAGE} [data-question]")].flatMap((e, i) => (e.matches("[data-unfolded]") ? i + 1 : []))`,
 		);
 	assert.deepEqual(await unfolded(), [1]);
-	// The one of another project says which.
-	assert.match(await w.browser.text(at(2)), /bench · Workshop/);
-	assert.doesNotMatch(await w.browser.text(at(3)), /Garden/);
-	await both("six");
-	await w.browser.click(`${at(3)} button`);
-	await holds(`document.querySelector("${at(3)}").matches("[data-unfolded]")`);
-	assert.deepEqual(await unfolded(), [3]);
+	await both("five");
+	await w.browser.click(`${at(2)} button`);
+	await holds(`document.querySelector("${at(2)}").matches("[data-unfolded]")`);
+	assert.deepEqual(await unfolded(), [2]);
 	await both("long");
-	await w.browser.click(`${at(6)} button`);
-	await holds(`document.querySelector("${at(6)}").textContent.includes(${JSON.stringify(ACCESS)})`);
+	await w.browser.click(`${at(5)} button`);
+	await holds(`document.querySelector("${at(5)}").textContent.includes(${JSON.stringify(ACCESS)})`);
 	await shot("access-light");
-	await w.browser.click(`${at(6)} button`);
+	await w.browser.click(`${at(5)} button`);
 	await holds(`document.querySelector("${PAGE} [data-question][data-unfolded]") === null`);
+	// The other project has its own.
+	await w.open(bench);
+	await counts(1);
+	await openPage();
+	await lists([BENCH]);
 	clean();
 });
 
 it("answers there, says so and unfolds the next, leads to each in its conversation, drops one answered in its own", async () => {
 	w = await world({ plugins: [...BESIDE, ROOT] });
 	const { browser } = w;
-	await w.open(await garden());
+	await w.open((await garden()).main);
 	await openPage();
-	await lists(SIX);
+	await lists(FIVE);
 
 	// From a choice, by keyboard: the next question unfolds and its first control has the focus.
 	await browser.click(`${at(1)} [role=radio]`);
@@ -219,20 +221,20 @@ it("answers there, says so and unfolds the next, leads to each in its conversati
 	await holds(
 		`document.querySelector("[data-question-settled]")?.textContent.includes("Answered: ${GATE.choices![0]}")`,
 	);
-	await lists(SIX.slice(1));
-	await counts(5);
+	await lists(FIVE.slice(1));
+	await counts(4);
 	await holds(
 		`document.activeElement.closest("[data-question]") === document.querySelector("${PAGE} [data-question]")`,
 	);
 	await there("[data-question-settled]", false);
-	await browser.click(`${at(3)} button`);
-	await browser.type(`${at(3)} textarea`, "Under the pot");
-	await browser.click(`${at(3)} button[type=submit]`);
-	await lists([BENCH, LONG.question, HOSE.question, ADMIN]);
-	await counts(4);
+	await browser.click(`${at(2)} button`);
+	await browser.type(`${at(2)} textarea`, "Under the pot");
+	await browser.click(`${at(2)} button[type=submit]`);
+	await lists([LONG.question, HOSE.question, ADMIN]);
+	await counts(3);
 
 	await there("[data-question-settled]", false);
-	await browser.click(`${at(3)} [data-question-from]`);
+	await browser.click(`${at(2)} [data-question-from]`);
 	await shownTab("watering");
 	await holds(`location.href.includes("~entry")`);
 	const card = "[data-transcript-scroller] form:has([role=radio])";
@@ -242,9 +244,9 @@ it("answers there, says so and unfolds the next, leads to each in its conversati
 	await browser.click(`${card} [role=radio]`);
 	await browser.click(`${card} button[type=submit]`);
 	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);
-	await counts(3);
+	await counts(2);
 	await browser.click(TAB);
-	await lists([BENCH, LONG.question, ADMIN]);
+	await lists([LONG.question, ADMIN]);
 
 	// What the page sent reached the agent that waited for it.
 	await browser.click(`[data-session-tab]:nth-of-type(4)`);
@@ -262,7 +264,7 @@ const acts = (project: WorkspaceId, session: SessionId, code: string, more: read
 		seen: "Put there.",
 	});
 
-it("shows what an agent puts in, ticked and told, from every project", async () => {
+it("shows what an agent puts in, ticked and told, in its project alone", async () => {
 	w = await world({ plugins: [...BESIDE, ROOT] });
 	const project = await w.project("Garden");
 	const other = await w.project("Workshop");
@@ -280,6 +282,11 @@ const { waiting } = await tools.mirko__requests__list({});
 if (waiting.length !== 3) throw new Error("list");`;
 	await acts(project, main, code, [UNDERSTOOD]);
 	await w.open(bench);
+	await counts(0);
+	await openPage();
+	await says("todo", "Nothing to do.");
+	await says("waiting", "Nobody and nothing is waited for.");
+	await w.open(main);
 	await counts(2);
 	await openPage();
 	await says("todo", "Turn the water on");
@@ -310,6 +317,42 @@ if (waiting.length !== 3) throw new Error("list");`;
 	);
 	await w.open(main);
 	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);
+	clean();
+});
+
+it("has a project's lines with those of the projects inside it, and an archived session's with the main one", async () => {
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const garden = await w.project("Garden");
+	const pond = await w.project("Pond", garden);
+	const workshop = await w.project("Workshop");
+	const main = await w.session(garden, "Garden main");
+	const fish = await w.session(pond, "fish");
+	const bench = await w.session(workshop, "bench");
+	const old = await w.session(workshop, "old");
+	await w.archive(workshop, old);
+	const todo = (id: string, tell?: SessionId) => ({ id, what: `Do ${id}`, ...(tell === undefined ? {} : { tell }) });
+	writeFileSync(
+		bookFile(),
+		JSON.stringify({
+			main,
+			todo: [todo("for-main"), todo("for-fish", fish), todo("for-bench", bench), todo("for-old", old)],
+			waiting: [],
+		}),
+	);
+	const todos = (ids: readonly string[]) =>
+		holds(
+			`JSON.stringify([...document.querySelectorAll("[data-todo]")].map((e) => e.dataset.todo)) === ${JSON.stringify(JSON.stringify(ids))}`,
+		);
+	for (const [session, ids] of [
+		[main, ["for-main", "for-fish", "for-old"]],
+		[fish, ["for-fish"]],
+		[bench, ["for-bench"]],
+	] as const) {
+		await w.open(session);
+		await counts(ids.length);
+		await openPage();
+		await todos(ids);
+	}
 	clean();
 });
 

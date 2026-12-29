@@ -1,10 +1,11 @@
-// The Questions tab in the whole app, in a throwaway Pi, beside the plugins it meets: real agents ask, the page answers.
+// The Requests tab in the whole app, in a throwaway Pi, beside the plugins it meets: real agents ask, wait and run
+// scripts, the page answers, ticks and stops.
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cp, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, it } from "node:test";
+import { afterEach, beforeEach, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
 	BACKGROUND_CONTEXT as context,
@@ -17,14 +18,23 @@ import {
 import { makeThing, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
 import { callAnswer } from "@earendil-works/pi-roam/v1/testing";
 import { type World, world } from "../../session-tabs/test/world.ts";
+import type { Book } from "../lines.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const SHOTS = join(process.env.SHOTS_DIR ?? tmpdir(), "project-questions");
+const SHOTS = join(process.env.SHOTS_DIR ?? tmpdir(), "requests");
 const folder = (name: string) => join(ROOT, "..", name);
 const TABS = folder("session-tabs");
 const BESIDE = [TABS, folder("free-answer"), folder("pinned-requests")];
 
 let w: World;
+/** Where what waits is kept, each test's own. */
+let home = "";
+
+beforeEach(() => {
+	home = mkdtempSync(join(tmpdir(), "requests-"));
+	process.env.PI_REQUESTS = home;
+	process.env.PI_REQUESTS_COMMANDS = "on";
+});
 
 afterEach(async () => {
 	await w?.close();
@@ -67,13 +77,13 @@ async function asking(project: WorkspaceId, name: string, code: string, account?
 	return session;
 }
 
-const TAB = "[data-questions-tab]";
-const PAGE = "[data-project-questions]";
+const TAB = "[data-requests-tab]";
+const PAGE = "[data-requests]";
 const holds = (expression: string) => w.browser.wait(expression);
 const there = (selector: string, is = true) =>
 	holds(`(document.querySelector(${JSON.stringify(selector)}) !== null) === ${is}`);
 const counts = (count: number) =>
-	holds(`document.querySelector(${JSON.stringify(TAB)})?.dataset.questionsTab === "${count}"`);
+	holds(`document.querySelector(${JSON.stringify(TAB)})?.dataset.requestsTab === "${count}"`);
 /** The page's cards, each once it has its words, in this order. */
 const lists = (questions: readonly string[]) =>
 	holds(`(() => {
@@ -113,7 +123,7 @@ it("stays with no question, then shows one asked meanwhile, and goes back with t
 	await w.open(main);
 	await counts(0);
 	await openPage();
-	await there("[data-no-questions]");
+	await says("questions", "No question.");
 	await there("[data-coding-sidebar]");
 	await both("none");
 	await asking(project, "gate", ask(GATE), "anthropic");
@@ -135,13 +145,15 @@ it("stays with no question, then shows one asked meanwhile, and goes back with t
 });
 
 const ACCESS = "To put the tools back.";
-const FIVE = [GATE.question, LONG.question, KEY.question, HOSE.question, ACCESS];
+const ADMIN = "Admin for an agent";
+const BENCH = "Which wood for the bench?";
+const SIX = [GATE.question, BENCH, LONG.question, KEY.question, HOSE.question, ADMIN];
 /** Five sessions of a project that ask, and one of another project; answers the project's main session. */
 async function garden(account?: "anthropic"): Promise<SessionId> {
 	const project = await w.project("Garden");
 	const main = await w.session(project, "Garden main", "anthropic");
 	await asking(project, "gate", ask(GATE), account);
-	const other = ask({ question: "Which wood for the bench?", why: "The saw is free." });
+	const other = ask({ question: BENCH, why: "The saw is free." });
 	await asking(await w.project("Workshop"), "bench", other, account);
 	await asking(project, "pear tree", ask(LONG), account);
 	await asking(project, "shed", ask(KEY), account);
@@ -151,33 +163,50 @@ async function garden(account?: "anthropic"): Promise<SessionId> {
 	return main;
 }
 const at = (index: number) => `${PAGE} [data-question]:nth-of-type(${index})`;
+/** A list's own words, once they are these. */
+const says = (list: string, words: string) =>
+	holds(`document.querySelector('[data-requests-list="${list}"]')?.textContent.includes(${JSON.stringify(words)})`);
+const bookFile = () => join(home, "requests.json");
+const book = (): Book => JSON.parse(readFileSync(bookFile(), "utf8"));
 const shownTab = (name: string) =>
 	holds(`document.querySelector("[data-session-tab][aria-current]")?.textContent.startsWith("${name}")`);
 
-it("lists every open question of the project alone, the oldest first", async () => {
+it("lists every open question of every project, the oldest first, one unfolded at a time", async () => {
 	w = await world({ plugins: [...BESIDE, ROOT] });
-	await w.open(await garden("anthropic"));
-	await counts(5);
+	const main = await garden("anthropic");
+	await w.open(main);
+	await counts(6);
 	await openPage();
-	await lists(FIVE);
-	await both("five");
-	const show = (index: number) =>
-		w.browser.evaluate(`document.querySelector("${at(index)}").scrollIntoView({ block: "center" })`);
-	await show(2);
+	await lists(SIX);
+	const unfolded = () =>
+		w.browser.evaluate(
+			`[...document.querySelectorAll("${PAGE} [data-question]")].flatMap((e, i) => (e.matches("[data-unfolded]") ? i + 1 : []))`,
+		);
+	assert.deepEqual(await unfolded(), [1]);
+	// The one of another project says which.
+	assert.match(await w.browser.text(at(2)), /bench · Workshop/);
+	assert.doesNotMatch(await w.browser.text(at(3)), /Garden/);
+	await both("six");
+	await w.browser.click(`${at(3)} button`);
+	await holds(`document.querySelector("${at(3)}").matches("[data-unfolded]")`);
+	assert.deepEqual(await unfolded(), [3]);
 	await both("long");
-	await show(5);
-	await both("access");
+	await w.browser.click(`${at(6)} button`);
+	await holds(`document.querySelector("${at(6)}").textContent.includes(${JSON.stringify(ACCESS)})`);
+	await shot("access-light");
+	await w.browser.click(`${at(6)} button`);
+	await holds(`document.querySelector("${PAGE} [data-question][data-unfolded]") === null`);
 	clean();
 });
 
-it("answers there, leads to each in its conversation, and drops one answered in its own", async () => {
+it("answers there, says so and unfolds the next, leads to each in its conversation, drops one answered in its own", async () => {
 	w = await world({ plugins: [...BESIDE, ROOT] });
 	const { browser } = w;
 	await w.open(await garden());
 	await openPage();
-	await lists(FIVE);
+	await lists(SIX);
 
-	// From a choice, by keyboard: the next question's first control has the focus.
+	// From a choice, by keyboard: the next question unfolds and its first control has the focus.
 	await browser.click(`${at(1)} [role=radio]`);
 	const enter = {
 		key: "Enter",
@@ -187,15 +216,23 @@ it("answers there, leads to each in its conversation, and drops one answered in 
 	};
 	await browser.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...enter });
 	await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
-	await lists(FIVE.slice(1));
-	await holds(`document.activeElement.closest("[data-question]") === document.querySelector("${at(1)}")`);
+	await holds(
+		`document.querySelector("[data-question-settled]")?.textContent.includes("Answered: ${GATE.choices![0]}")`,
+	);
+	await lists(SIX.slice(1));
+	await counts(5);
+	await holds(
+		`document.activeElement.closest("[data-question]") === document.querySelector("${PAGE} [data-question]")`,
+	);
+	await there("[data-question-settled]", false);
+	await browser.click(`${at(3)} button`);
+	await browser.type(`${at(3)} textarea`, "Under the pot");
+	await browser.click(`${at(3)} button[type=submit]`);
+	await lists([BENCH, LONG.question, HOSE.question, ADMIN]);
 	await counts(4);
-	await browser.type(`${at(2)} textarea`, "Under the pot");
-	await browser.click(`${at(2)} button[type=submit]`);
-	await lists([LONG.question, HOSE.question, ACCESS]);
-	await counts(3);
 
-	await browser.click(`${at(2)} [data-question-from]`);
+	await there("[data-question-settled]", false);
+	await browser.click(`${at(3)} [data-question-from]`);
 	await shownTab("watering");
 	await holds(`location.href.includes("~entry")`);
 	const card = "[data-transcript-scroller] form:has([role=radio])";
@@ -205,15 +242,145 @@ it("answers there, leads to each in its conversation, and drops one answered in 
 	await browser.click(`${card} [role=radio]`);
 	await browser.click(`${card} button[type=submit]`);
 	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);
-	await counts(2);
+	await counts(3);
 	await browser.click(TAB);
-	await lists([LONG.question, ACCESS]);
+	await lists([BENCH, LONG.question, ADMIN]);
 
 	// What the page sent reached the agent that waited for it.
 	await browser.click(`[data-session-tab]:nth-of-type(4)`);
 	await shownTab("shed");
 	await holds(`document.body.textContent.includes("Under the pot")`);
 	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);
+	clean();
+});
+
+/** Says `said` to `session`'s agent, whose script runs `code` and answers with what it returned. */
+const acts = (project: WorkspaceId, session: SessionId, code: string, more: readonly string[] = []) =>
+	w.run(project, session, {
+		said: "Go on.",
+		script: [callAnswer("codemode", { code }), "Put there.", ...more],
+		seen: "Put there.",
+	});
+
+it("shows what an agent puts in, ticked and told, from every project", async () => {
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const other = await w.project("Workshop");
+	const main = await w.session(project, "Garden main");
+	const bench = await w.session(other, "bench");
+	const code = `
+await tools.mirko__requests__todo({ what: "Turn the water on", why: "In the cellar. Then I water the beds.", ticket: "G-1" });
+await tools.mirko__requests__todo({ what: "Buy the paint", why: "At the shop, before noon." });
+await tools.mirko__requests__wait({ what: "Owes the colour of the gate", who: "Bea", since: "2026-12-18" });
+await tools.mirko__requests__wait({ what: "I prune the roses", on: "2099-02-01", at: "09:30" });
+const { line } = await tools.mirko__requests__wait({ what: "I paint the bench", once: "Dry weather" });
+await tools.mirko__requests__wait({ what: "Gone at once", who: "Cy" }).then(({ line }) => tools.mirko__requests__settle({ line, why: "asked by mistake" }));
+await tools.mirko__requests__change({ line, what: "I paint the bench blue" });
+const { waiting } = await tools.mirko__requests__list({});
+if (waiting.length !== 3) throw new Error("list");`;
+	await acts(project, main, code, [UNDERSTOOD]);
+	await w.open(bench);
+	await counts(2);
+	await openPage();
+	await says("todo", "Turn the water on");
+	await says("waiting", "Bea");
+	await says("waiting", "Owes the colour of the gate");
+	await says("waiting", "at 9:30");
+	const undated = "[data-requests-undated]";
+	assert.doesNotMatch(await w.browser.text(PAGE), /bench blue/);
+	await w.browser.click(undated);
+	await says("waiting", "I paint the bench blue");
+	await both("lines");
+	assert.match(readFileSync(join(home, "done.jsonl"), "utf8"), /asked by mistake.*Gone at once/);
+
+	// Ticked by its words, and taken back in time.
+	const first = "[data-todo]";
+	await w.browser.click(`${first} label`);
+	await there(`${first}[data-done]`);
+	await says("todo", "Garden main is told");
+	await counts(1);
+	await w.browser.click(`${first} [role=checkbox]`);
+	await there(`${first}[data-done]`, false);
+	await counts(2);
+	await w.browser.click(`${first} [role=checkbox]`);
+	await holds(`document.querySelectorAll("${first}").length === 1`);
+	assert.deepEqual(
+		book().todo.map(({ what }) => what),
+		["Buy the paint"],
+	);
+	await w.open(main);
+	await holds(`document.body.textContent.includes(${JSON.stringify(UNDERSTOOD)})`);
+	clean();
+});
+
+it("runs an agent's script beside its conversation, stops it with all it started, and tells its end", async () => {
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const main = await w.session(project, "Garden main");
+	const mark = join(home, "mark");
+	const command = `(sleep 71.01; touch ${mark}) & echo at work; sleep 71.02; touch ${mark}`;
+	const code = `
+await tools.mirko__requests__run({ title: "The tests", command: ${JSON.stringify(command)}, minutes: 5 });
+await tools.mirko__requests__run({ title: "A quick one", command: "pwd; echo all green" });`;
+	const started = Date.now();
+	await acts(project, main, code, [UNDERSTOOD, "The second is told."]);
+	assert.ok(Date.now() - started < 20_000, "the conversation is free at once");
+	await w.open(main);
+	await openPage();
+	await says("scripts", "The tests");
+	await says("scripts", "stops by itself after 5 min");
+	await both("script");
+	await w.browser.click(`[data-script] button`);
+	await says("scripts", "Stopped. Garden main is told.");
+	await says("scripts", "No script at work.");
+	await w.browser.click(`[data-session-tab]`);
+	await holds(`document.body.textContent.includes("The second is told.")`);
+	assert.match(await w.browser.text("[data-transcript-scroller]"), /A quick one.*Ended well.*all green/s);
+	assert.equal(existsSync(mark), false);
+	clean();
+});
+
+it("takes nothing from a Private session", async () => {
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const secret = await w.session(project, "secret");
+	await w.setPrivate(secret, true);
+	const tried = (call: string) => `await (${call}).then(() => "TOOK", (error) => "REFUSED " + error.message)`;
+	const code = `text(${tried(`tools.mirko__requests__wait({ what: "Told", who: "Bea" })`)});
+text(${tried(`tools.mirko__requests__run({ title: "Told", command: "true" })`)});`;
+	await acts(project, secret, code);
+	assert.equal(existsSync(bookFile()), false);
+	assert.deepEqual(readdirSync(join(home, "runs")), []);
+	assert.deepEqual(w.server.errors, []);
+});
+
+it("gives agents no way to run a command unless Pi was started so", async () => {
+	delete process.env.PI_REQUESTS_COMMANDS;
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const main = await w.session(project, "Garden main");
+	const mark = join(home, "mark");
+	const code = `const said = [];
+try { await tools.mirko__requests__run({ title: "x", command: "touch ${mark}" }); } catch { said.push("run"); }
+await tools.mirko__requests__wait({ what: "x", who: "Bea", check: { run: "touch ${mark}" } }).catch(() => said.push("check"));
+await tools.mirko__requests__todo({ what: "Refused " + said.join(" and "), why: "x" });`;
+	await acts(project, main, code);
+	assert.equal(book().todo[0]?.what, "Refused run and check");
+	assert.equal(existsSync(mark), false);
+	clean();
+});
+
+it("says why the file can't be read, and writes nothing over it", async () => {
+	writeFileSync(bookFile(), "{");
+	w = await world({ plugins: [...BESIDE, ROOT] });
+	const project = await w.project("Garden");
+	const main = await w.session(project, "Garden main");
+	await w.open(main);
+	await openPage();
+	await holds(`document.querySelector("${PAGE}").textContent.includes("can't be read")`);
+	assert.equal(readFileSync(bookFile(), "utf8"), "{");
+	writeFileSync(bookFile(), JSON.stringify({ todo: [{ id: "a", what: "Mended" }], waiting: [] }));
+	await says("todo", "Mended");
 	clean();
 });
 
@@ -268,7 +435,7 @@ it("shows one no session asks, whole", async () => {
 	await shot("no-session-light");
 	await w.browser.type(`${at(1)} textarea`, "Under the pot");
 	await w.browser.click(`${at(1)} button[type=submit]`);
-	await there("[data-no-questions]");
+	await says("questions", "No question.");
 	await counts(0);
 	clean();
 });
@@ -294,7 +461,7 @@ await tools.pi__things__workspace__withdraw({ request });`;
 
 it("goes with the plugin and comes back, on a page that stays open", async () => {
 	w = await world({ plugins: BESIDE });
-	await cp(ROOT, join(w.server.userRoot, "project-questions"), {
+	await cp(ROOT, join(w.server.userRoot, "requests"), {
 		recursive: true,
 		filter: (path) => !/\/(test|docs)$/.test(path),
 	});
@@ -312,12 +479,12 @@ it("goes with the plugin and comes back, on a page that stays open", async () =>
 	await w.open(gate);
 	await openPage();
 	await lists([GATE.question]);
-	await turn("project-questions", false);
+	await turn("requests", false);
 	await there(PAGE, false);
 	await there(TAB, false);
 	await w.open(gate);
 	await there("[data-session-tab]");
-	await turn("project-questions", true);
+	await turn("requests", true);
 	await counts(1);
 	await openPage();
 	await lists([GATE.question]);
@@ -326,7 +493,7 @@ it("goes with the plugin and comes back, on a page that stays open", async () =>
 
 it("offers no tab on a later Pi whose hosted view has another shape", async () => {
 	const api = await realpath(fileURLToPath(import.meta.resolve("@earendil-works/pi-roam/v1")));
-	const copy = join(await realpath(await mkdtemp(join(tmpdir(), "project-questions-"))), "things");
+	const copy = join(await realpath(await mkdtemp(join(tmpdir(), "requests-"))), "things");
 	await cp(join(api.slice(0, api.indexOf("/pi-roam/dist/")), "pi-roam/plugins/things"), copy, { recursive: true });
 	const file = join(copy, "web.tsx");
 	const source = await readFile(file, "utf8");

@@ -55,16 +55,15 @@ const ProjectOrder = web.pageSlot<PlaceOrder>("project-order", {
 });
 
 /**
- * The tab of a project's open questions, first of them all: the project-questions plugin draws it, and nothing does where
- * it is off. The piece of the project's address its page has is that plugin's too (address.ts); each is bundled apart, so
- * both write it down.
+ * The tab of what waits, first of them all: the requests plugin draws it, and nothing does where it is off. The piece of
+ * the project's address its page has is that plugin's too (address.ts); each is bundled apart, so both write it down.
  */
-export const QuestionsTab = web.component<{
+export const RequestsTab = web.component<{
 	readonly project: WorkspaceId;
 	readonly shown: boolean;
 	readonly className: string;
-}>("questions-tab");
-const QUESTIONS_PIECE = "~questions";
+}>("requests-tab");
+const REQUESTS_PIECE = "~requests";
 
 /** The projects in the sidebar's order, their tabs, and which project and tab the address names. */
 export type Places = {
@@ -82,8 +81,8 @@ export type Places = {
 	/** The project's boards, and the shown one, if any. */
 	readonly boards: readonly ThingListRow[];
 	readonly board: ThingListRow | undefined;
-	/** Whether the project's questions show. */
-	readonly questions: boolean;
+	/** Whether the page of what waits shows. */
+	readonly requests: boolean;
 	/** Where a return to a project leads: the session it was left on, else its main or first one, else its page. */
 	readonly returnTo: (project: RolePlaceRow) => WorkspaceId;
 	/** The places inside `parent` that aren't sessions, projects most of them, in the sidebar's order. */
@@ -182,13 +181,13 @@ export function usePlaces(): Places {
 		(route.kind === "target" || route.kind === "at") && route.target.kind === "thing"
 			? route.target.thing
 			: undefined;
-	const asked = useComponent(QuestionsTab) !== undefined;
-	const questions =
+	const asked = useComponent(RequestsTab) !== undefined;
+	const requests =
 		asked &&
 		project !== undefined &&
 		project.workspace === shown &&
 		"piece" in route &&
-		route.piece[0] === QUESTIONS_PIECE;
+		route.piece[0] === REQUESTS_PIECE;
 	const isSession = rows?.some((row) => row.workspace === shown && row.kind === SessionWorkspace.name);
 	return {
 		...all,
@@ -199,7 +198,7 @@ export function usePlaces(): Places {
 		at: tabs.findIndex((tab) => tab.workspace === shown),
 		boards,
 		board: boards.find((each) => each.thing === thing),
-		questions,
+		requests,
 		returnTo,
 		movableWith,
 		move,

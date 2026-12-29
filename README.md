@@ -29,7 +29,7 @@ All twelve come on. Each switches off alone on the Plugins page, or with `pi-roa
 | [Free answer](free-answer/README.md) | A field for your own words under the choices of a question an agent asks. | `mirko.free-answer` |
 | [Account switch](account-switch/README.md) | An account button beside the model picker, whose list then holds that account's models only. | `mirko.account-switch` |
 | [Pinned requests](pinned-requests/README.md) | An open question stays above the message box while its card is out of sight. | `mirko.pinned-requests` |
-| [Project questions](project-questions/README.md) | A tab before the sessions with every open question of the project and their number, to answer them in one place. It needs Session tabs. | `mirko.project-questions` |
+| [Requests](requests/README.md) | A tab before the sessions with all that waits: the agents' questions, what only you can do, who and what day is waited for, and the long scripts at work, each with a Stop. It needs Session tabs. | `mirko.requests` |
 | [Scroll keeper](scroll-keeper/README.md) | In the Mac app and Safari, scrolling up a long conversation no longer throws you to its top. | `mirko.scroll-keeper` |
 | [Paste text](paste-text/README.md) | A long pasted text shows in the message box, in place of its "Pasted, 20 lines" chip. | `mirko.paste-text` |
 | [History keys](history-keys/README.md) | `Cmd+Left` and `Cmd+Right` go to the previous and the next page, but move the caret in a text being written. | `mirko.history-keys` |

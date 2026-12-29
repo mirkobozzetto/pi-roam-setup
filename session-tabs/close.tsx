@@ -70,7 +70,7 @@ const NO_READ = [] as const;
 
 /** Handles both keys for the page's life; draws nothing. */
 export function CloseKeys() {
-	const { live, project, tabs, at, board, questions, returnTo } = usePlaces();
+	const { live, project, tabs, at, board, requests, returnTo } = usePlaces();
 	const [closing, setClosing] = usePageSlot(ClosingTabs);
 	const [closed, setClosed] = usePageSlot(ClosedTabs);
 	const links = useLinks();
@@ -95,8 +95,8 @@ export function CloseKeys() {
 	};
 
 	useCommand(CloseTab, (): CommandResult => {
-		// A board and the questions are only left: nothing of them is archived or removed.
-		if ((board !== undefined || questions) && project !== undefined) {
+		// A board and the requests are only left: nothing of them is archived or removed.
+		if ((board !== undefined || requests) && project !== undefined) {
 			if (offered(PI_COPY_LINK)) links.open({ kind: "workspace", workspace: returnTo(project) });
 			return;
 		}

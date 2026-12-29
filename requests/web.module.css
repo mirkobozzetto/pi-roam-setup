@@ -1,0 +1,411 @@
+/* The Requests tab and its page. Elanor's tokens only. */
+
+.icon {
+	color: var(--semantic-color-icon-secondary);
+	display: inline-flex;
+	flex: none;
+}
+
+.icon > svg {
+	block-size: var(--semantic-dimension-size-icon);
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+/* Something waits: the tab takes Pi's colour of warnings, to be seen without a press. Nothing moves. */
+.waiting:not([aria-current]) {
+	background: var(--semantic-color-background-fill-secondary-warning);
+}
+
+.waiting,
+.waiting .icon {
+	color: var(--semantic-color-text-warning);
+}
+
+@media (hover: hover) {
+	.waiting:not([aria-current]):hover {
+		background: var(--semantic-color-background-fill-secondary-warning-hover);
+	}
+}
+
+/* As the question mark of a tab whose session asks; on the page, grey where it counts what isn't the person's. */
+.tabCount,
+.count {
+	block-size: var(--semantic-dimension-size-icon);
+	border-radius: 1em;
+	box-sizing: border-box;
+	flex: none;
+	font: var(--semantic-typography-ui-tertiary);
+	font-weight: var(--semantic-font-weight-ui-emphasis);
+	line-height: var(--semantic-dimension-size-icon);
+	min-inline-size: var(--semantic-dimension-size-icon);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	text-align: center;
+}
+
+.count {
+	align-self: center;
+	background: var(--semantic-color-background-fill-secondary);
+	color: var(--semantic-color-text-primary);
+}
+
+.tabCount,
+.mine {
+	background: var(--semantic-color-text-warning);
+	color: var(--semantic-color-background-canvas);
+}
+
+.page {
+	min-inline-size: 0;
+	overflow-wrap: break-word;
+}
+
+/* As wide as a conversation, which Pi's titled page is not. */
+.page > :has(> [data-things-head]) {
+	max-inline-size: 48rem;
+}
+
+.lists {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-large);
+	margin-block: var(--semantic-dimension-space-gap-small) var(--semantic-dimension-space-gap-xx-large);
+}
+
+.head {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-small);
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+}
+
+.head h3 {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-heading-app-6);
+	margin: 0;
+}
+
+.head p,
+.line {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	margin: 0;
+}
+
+.head .looked {
+	margin-inline-start: auto;
+}
+
+.rows {
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.others > ul,
+.rows li + li {
+	border-block-start: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+}
+
+.none,
+.row,
+.settled > *,
+.todo > div,
+.script > div {
+	padding: var(--semantic-dimension-space-padding-large) var(--semantic-dimension-space-padding-x-large);
+}
+
+.none {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.title {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	min-inline-size: 0;
+}
+
+.from,
+.ticket {
+	text-decoration: underline;
+	text-decoration-color: var(--semantic-color-border-primary);
+	text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+	.from:hover,
+	.ticket:hover {
+		color: var(--semantic-color-text-primary);
+		text-decoration-color: currentcolor;
+	}
+}
+
+.ticket {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	white-space: nowrap;
+}
+
+span.ticket {
+	text-decoration: none;
+}
+
+/* A question: its line unfolds it, and it shows in full then. */
+.open {
+	align-items: baseline;
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-medium);
+	inline-size: 100%;
+	margin: 0;
+	padding: 0;
+	text-align: start;
+}
+
+.open > .title {
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	display: -webkit-box;
+	flex: 1;
+	overflow: hidden;
+}
+
+.open > .line {
+	flex: none;
+}
+
+.open > svg,
+.others > button > svg {
+	align-self: center;
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+	transition: rotate 160ms ease;
+}
+
+[data-unfolded] > .open > svg,
+[data-unfolded] > button > svg {
+	rotate: 90deg;
+}
+
+.open:focus-visible,
+.others > button:focus-visible {
+	border-radius: var(--semantic-dimension-radius-small);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 2px;
+}
+
+.row[data-unfolded] {
+	padding-block-end: var(--semantic-dimension-space-padding-x-large);
+}
+
+/* A command waiting for a yes may be very long: all of it is there, the buttons stay near. */
+.row[data-unfolded] > .open > .title {
+	-webkit-line-clamp: none;
+	display: block;
+	font: var(--semantic-typography-heading-app-5);
+	max-block-size: 40vh;
+	overflow: auto;
+	white-space: pre-wrap;
+}
+
+.body {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+.why {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	margin: 0 0 var(--semantic-dimension-space-gap-small);
+	white-space: pre-wrap;
+}
+
+/* Settled: it says so, then closes. Its height goes by its only grid row, which every engine can move. */
+.settled,
+.todo,
+.script {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+}
+
+.settled {
+	--leaves: 2.4s;
+}
+
+.todo,
+.script {
+	--leaves: 4s;
+}
+
+.settled,
+.todo[data-done],
+.script[data-done] {
+	animation: leave 220ms ease calc(var(--leaves) - 220ms) forwards;
+	overflow: hidden;
+}
+
+@keyframes leave {
+	to {
+		grid-template-rows: minmax(0, 0fr);
+		opacity: 0;
+	}
+}
+
+.settled {
+	align-items: center;
+	grid-template-columns: auto minmax(0, 1fr);
+}
+
+.settled > svg {
+	block-size: var(--semantic-dimension-size-icon);
+	box-sizing: content-box;
+	color: var(--semantic-color-icon-positive);
+	inline-size: var(--semantic-dimension-size-icon);
+	padding-inline-end: 0;
+}
+
+.settled > div,
+.todo > div,
+.script > div {
+	min-block-size: 0;
+	overflow: hidden;
+}
+
+/* Something to do: a box to tick, by its words too. */
+.todo > div {
+	align-items: flex-start;
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.todo label {
+	cursor: pointer;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.todo .ticket {
+	margin-block-start: 3px;
+}
+
+[data-done] .title {
+	color: var(--semantic-color-text-secondary);
+	text-decoration: line-through;
+}
+
+/* Someone or a day, then what for. */
+.wait {
+	align-items: baseline;
+	column-gap: var(--semantic-dimension-space-gap-medium);
+	display: grid;
+	grid-template-columns: 8.5rem minmax(0, 1fr) auto 4.75rem;
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-x-large);
+}
+
+.wait > strong {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.when {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	white-space: nowrap;
+}
+
+.wait[data-late] > strong,
+.when[data-bad] {
+	color: var(--semantic-color-text-warning);
+}
+
+.wait > .ticket {
+	justify-self: end;
+}
+
+.others > button {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: var(--semantic-color-text-secondary);
+	cursor: pointer;
+	display: flex;
+	font: var(--semantic-typography-ui-primary);
+	gap: var(--semantic-dimension-space-gap-small);
+	inline-size: 100%;
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+	text-align: start;
+}
+
+.others > ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.script > div {
+	align-items: center;
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.script > div > div {
+	flex: 1;
+	font-variant-numeric: tabular-nums;
+	min-inline-size: 0;
+}
+
+.ring {
+	animation: turn 1.6s linear infinite;
+	block-size: 16px;
+	border: 2px solid var(--semantic-color-border-information);
+	border-block-start-color: transparent;
+	border-radius: 50%;
+	box-sizing: border-box;
+	flex: none;
+	inline-size: 16px;
+}
+
+[data-done] .ring {
+	animation: none;
+	border-color: var(--semantic-color-border-primary);
+}
+
+@keyframes turn {
+	to {
+		rotate: 1turn;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ring {
+		animation: none;
+	}
+
+	.open > svg,
+	.others > button > svg {
+		transition: none;
+	}
+}
+
+/* A narrow page: the day or the person above what for. */
+@media (max-width: 60rem) {
+	.wait {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.wait > .title {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+}

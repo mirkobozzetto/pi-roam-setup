@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.15.0]
+
+- The place before the boards is for the Requests plugin, which Project questions became.
+
 ## [0.14.0]
 
 - Drag a project in the sidebar to put it where you want it: six dots show before its icon under the pointer, and a line

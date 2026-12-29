@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.requests",
+	"version": "0.4.0",
+	"title": "Requests",
+	"description": "A tab in every project with what waits: the agents' questions, what only you can do, who and what day is waited for, and the long scripts at work, each with a Stop. Agents get tools to put lines in and to run a script beside the conversation.",
+	"icon": "task_alt",
+	"requires": ["pi.coding", "pi.commands", "pi.sessions", "pi.things", "pi.transcript"]
+}

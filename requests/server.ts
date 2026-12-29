@@ -17,7 +17,6 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { admitOwner, ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { SessionControl } from "@earendil-works/pi-roam/v1/sessions";
-import { runsCommands } from "./commands.ts";
 import { Desk, homeFolder } from "./desk.ts";
 import { AgentsDesk, RequestsDesk, type Shown } from "./own.ts";
 import { requestsPlugin } from "./plugin.ts";
@@ -45,7 +44,6 @@ export default defineFacet((host) => {
 				pi = runtime.value.host;
 				desk = new Desk({
 					home: homeFolder(),
-					commands: runsCommands(),
 					changed,
 					send: (session, text, id) => sendTo(pi!, session, text, id),
 				});

@@ -33,7 +33,6 @@ let home = "";
 beforeEach(() => {
 	home = mkdtempSync(join(tmpdir(), "requests-"));
 	process.env.PI_REQUESTS = home;
-	process.env.PI_REQUESTS_COMMANDS = "on";
 });
 
 afterEach(async () => {
@@ -409,22 +408,6 @@ it("takes the lines of the file's main session, Private too", async () => {
 		["The seeds"],
 	);
 	assert.deepEqual(w.server.errors, []);
-});
-
-it("gives agents no way to run a command unless Pi was started so", async () => {
-	delete process.env.PI_REQUESTS_COMMANDS;
-	w = await world({ plugins: [...BESIDE, ROOT] });
-	const project = await w.project("Garden");
-	const main = await w.session(project, "Garden main");
-	const mark = join(home, "mark");
-	const code = `const said = [];
-try { await tools.mirko__requests__run({ title: "x", command: "touch ${mark}" }); } catch { said.push("run"); }
-await tools.mirko__requests__wait({ what: "x", who: "Bea", check: { run: "touch ${mark}" } }).catch(() => said.push("check"));
-await tools.mirko__requests__todo({ what: "Refused " + said.join(" and "), why: "x" });`;
-	await acts(project, main, code);
-	assert.equal(book().todo[0]?.what, "Refused run and check");
-	assert.equal(existsSync(mark), false);
-	clean();
 });
 
 it("says why the file can't be read, and writes nothing over it", async () => {

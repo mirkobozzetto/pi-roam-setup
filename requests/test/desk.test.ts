@@ -21,10 +21,9 @@ let told: Told[] = [];
 /** The sessions that take nothing: archived ones. */
 let deaf: readonly string[] = [];
 
-const open = (commands = true) => {
+const open = () => {
 	desk = new Desk({
 		home,
-		commands,
 		changed: () => {},
 		send: async (session, text) => {
 			if (deaf.includes(session)) throw new Error("archived");
@@ -43,6 +42,10 @@ afterEach(() => desk.close());
 const file = () => join(home, "requests.json");
 const write = (book: Partial<Book>) =>
 	writeFileSync(file(), JSON.stringify({ main: MAIN, todo: [], waiting: [], ...book }));
+/** Gives the file's checks as an agent's tool does. */
+const give = () => {
+	for (const { id, check } of read().waiting) if (check !== undefined) desk.change({ line: id, check });
+};
 const read = () => JSON.parse(readFileSync(file(), "utf8")) as Book;
 const done = () => (existsSync(join(home, "done.jsonl")) ? readFileSync(join(home, "done.jsonl"), "utf8") : "");
 const within = async (what: () => boolean, ms = 10_000) => {
@@ -100,6 +103,7 @@ it("ticked, a line shows it, leaves, and its session is told; unticked in time, 
 it("a check that is good says nothing, and its line leaves with its answer", async () => {
 	const check = { run: "echo counted; echo 0", good: "^0$" };
 	write({ waiting: [{ id: "a", what: "No address in the logs", on: "2027-01-08", check }] });
+	give();
 	desk.round(new Date("2027-01-08T08:00").getTime());
 	await within(() => read().waiting.length === 0);
 	assert.match(done(), /its check was good: 0/);
@@ -108,6 +112,7 @@ it("a check that is good says nothing, and its line leaves with its answer", asy
 
 it("a good check with something left to do tells it, and its line stays", async () => {
 	write({ waiting: [{ id: "a", what: "No address", who: "Bea", check: { run: "true" }, next: "Tick the box" }] });
+	give();
 	desk.round();
 	await within(() => told.length === 1);
 	assert.match(told[0]!.text, /Tick the box/);
@@ -119,6 +124,7 @@ it("a check that turns bad is told once, not each time it stays so", async () =>
 	write({
 		waiting: [{ id: "a", what: "The night run", who: "Bea", check: { run: "echo broken; exit 2", every: 1 } }],
 	});
+	give();
 	desk.round();
 	await within(() => told.length === 1);
 	assert.equal(told[0]?.session, MAIN);
@@ -131,6 +137,7 @@ it("a check that turns bad is told once, not each time it stays so", async () =>
 
 it("a check that can't start, or runs too long, is a bad one", async () => {
 	write({ waiting: [{ id: "a", what: "Gone", who: "Bea", check: { run: "true", folder: join(home, "nowhere") } }] });
+	give();
 	desk.round();
 	await within(() => told.length === 1);
 	assert.match(told[0]!.text, /no folder/);
@@ -155,14 +162,15 @@ it("a script is shown at work, and its end told to who started it", async () => 
 	await within(() => desk.shown().scripts.length === 0);
 });
 
-it("a watch runs again and again, shown only once it takes a while", async () => {
-	write({ watches: [{ id: "post", title: "The post", run: "sleep 3", every: 20 }] });
+it("a long check is shown at work, a quick one is not, and neither runs twice at once", async () => {
+	desk.add("waiting", wait({ who: "Bea", check: { run: "sleep 3", every: 20 } }));
 	desk.round();
 	assert.deepEqual(desk.shown().scripts, []);
 	await within(() => desk.shown().scripts.length === 1);
 	assert.equal(desk.shown().scripts[0]?.every, 20);
 	desk.round();
-	await within(() => read().watches?.[0]?.last?.good === true);
+	assert.equal(desk.list(APP).scripts.length, 1);
+	await within(() => read().waiting[0]?.last?.good === true);
 	assert.deepEqual(told, []);
 });
 
@@ -189,21 +197,15 @@ it("leaves a file it can't read as it is, and says why", () => {
 	assert.equal(readFileSync(file(), "utf8"), '{ "todo": [');
 });
 
-it("runs no command where it may not, and tells a checked line's day instead", async () => {
-	desk.close();
-	open(false);
+it("runs no check written in the file by hand, and tells its line's day instead", async () => {
 	const check = { run: `touch ${join(home, "ran")}` };
-	write({
-		waiting: [{ id: "a", what: "Look at the logs", on: "2027-01-08", check }],
-		watches: [{ id: "post", title: "The post", run: check.run, every: 1 }],
-	});
+	write({ waiting: [{ id: "a", what: "Look at the logs", on: "2027-01-08", check }] });
 	desk.round(new Date("2027-01-08T08:00").getTime());
 	await within(() => told.length === 1);
 	assert.match(told[0]!.text, /Look at the logs/);
 	assert.deepEqual(read().waiting[0]?.check, check);
-	assert.throws(() => desk.run(APP, { title: "x", command: check.run, folder: root }), /runs no commands/);
-	assert.throws(() => desk.add("waiting", wait({ who: "Bea", check })), /runs no commands/);
-	assert.throws(() => desk.change({ line: "a", check }), /runs no commands/);
-	await new Promise((settled) => setTimeout(settled, 500));
 	assert.equal(existsSync(join(home, "ran")), false);
+	desk.change({ line: "a", check });
+	desk.round(new Date("2027-01-08T08:00").getTime());
+	await within(() => existsSync(join(home, "ran")));
 });

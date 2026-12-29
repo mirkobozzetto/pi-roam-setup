@@ -22,7 +22,6 @@ it("takes an empty file and a whole one", () => {
 			wait({ id: "b", on: "2027-01-08", at: "09:00", check: { run: "true", good: "^0$" } }),
 			wait({ id: "c", once: "The spring" }),
 		],
-		watches: [{ id: "post", title: "The post", run: "true", every: 20 }],
 	};
 	assert.equal(problemOf(whole), undefined);
 });
@@ -75,8 +74,6 @@ it("checks from a line's day on, once or again and again", () => {
 	assert.deepEqual(ids(wait({ on: "2027-01-08", check: { run: "x" }, last: last(999) })), []);
 	assert.deepEqual(ids(wait({ who: "Bea", check: { run: "x", every: 20 }, last: last(19) })), []);
 	assert.deepEqual(ids(wait({ who: "Bea", check: { run: "x", every: 20 }, last: last(20) })), ["a"]);
-	const watch = { id: "post", title: "The post", run: "x", every: 20 };
-	assert.deepEqual(toCheck({ ...EMPTY, watches: [watch] }, now)[0], { ...watch, tell: undefined });
 });
 
 it("a check is good with code 0 and what it should print", () => {

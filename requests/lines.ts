@@ -73,20 +73,6 @@ export const Wait = obj({
 });
 export type Wait = Static<typeof Wait>;
 
-/** A script run again and again, about no line in particular: a reading of messages, a backup. */
-export const Watch = obj({
-	id: LineId,
-	title: Words,
-	run: Command,
-	folder: opt(str()),
-	good: opt(str({ min: 1 })),
-	minutes: opt(Minutes),
-	every: int({ min: 1 }),
-	tell: opt(SessionId),
-	last: opt(Last),
-});
-export type Watch = Static<typeof Watch>;
-
 export const Book = obj({
 	main: opt(SessionId),
 	/** The language of what its sessions are told. */
@@ -95,7 +81,6 @@ export const Book = obj({
 	tickets: opt(str()),
 	todo: arr(Todo),
 	waiting: arr(Wait),
-	watches: opt(arr(Watch)),
 });
 export type Book = Static<typeof Book>;
 
@@ -105,9 +90,9 @@ export const EMPTY: Book = { todo: [], waiting: [] };
 export function problemOf(value: unknown): string | undefined {
 	const shape = checkValue(Book, value);
 	if (shape !== undefined) return shape;
-	const { todo, waiting, watches = [] } = value as Book;
+	const { todo, waiting } = value as Book;
 	const seen = new Set<string>();
-	for (const { id } of [...todo, ...waiting, ...watches]) {
+	for (const { id } of [...todo, ...waiting]) {
 		if (seen.has(id)) return `${id}: two lines have this id`;
 		seen.add(id);
 	}
@@ -118,7 +103,7 @@ export function problemOf(value: unknown): string | undefined {
 	}
 	for (const { id, on, since } of [...todo, ...waiting] as readonly Wait[])
 		for (const day of [on, since]) if (day !== undefined && !isDay(day)) return `${id}: ${day} is no day`;
-	for (const { id, good } of [...waiting.map(({ id, check }) => ({ id, good: check?.good })), ...watches])
+	for (const { id, good } of waiting.map(({ id, check }) => ({ id, good: check?.good })))
 		if (good !== undefined && !isExpression(good)) return `${id}: good is no regular expression`;
 	return undefined;
 }
@@ -155,23 +140,18 @@ export function hasCome(line: Wait, now: number): boolean {
 export const toTell = ({ waiting }: Book, now: number): readonly Wait[] =>
 	waiting.filter((line) => line.check === undefined && line.told !== true && hasCome(line, now));
 
-/** What a check needs to run, from a line or a watch. */
+/** What a check needs to run, from a line. */
 export type Due = Check & { readonly id: string; readonly title: string; readonly tell: SessionId | undefined };
 
 /** The checks to run now: never before a line's day, then every `every` minutes, or once. */
-export function toCheck({ waiting, watches = [] }: Book, now: number): readonly Due[] {
+export function toCheck({ waiting }: Book, now: number): readonly Due[] {
 	const again = (last: Static<typeof Last> | undefined, every: number | undefined) =>
 		last === undefined || (every !== undefined && last.at + every * MINUTE <= now);
-	return [
-		...watches
-			.filter(({ last, every }) => again(last, every))
-			.map(({ last: _, tell, ...watch }) => ({ ...watch, tell })),
-		...waiting.flatMap((line) => {
-			const { id, what, tell, check, last, on } = line;
-			if (check === undefined || (on !== undefined && !hasCome(line, now)) || !again(last, check.every)) return [];
-			return [{ ...check, id, title: what, tell }];
-		}),
-	];
+	return waiting.flatMap((line) => {
+		const { id, what, tell, check, last, on } = line;
+		if (check === undefined || (on !== undefined && !hasCome(line, now)) || !again(last, check.every)) return [];
+		return [{ ...check, id, title: what, tell }];
+	});
 }
 
 /** Whether a check that ended with `code` and printed `output` says all is well. */

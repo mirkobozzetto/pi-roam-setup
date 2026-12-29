@@ -57,7 +57,7 @@ export type Start = {
 
 export type About =
 	| { readonly kind: "session"; readonly session: string }
-	/** A check of the file's line or watch `id`, run again every `every` minutes (0: once). */
+	/** A check of the file's line `id`, run again every `every` minutes (0: once). */
 	| { readonly kind: "check"; readonly id: string; readonly every: number };
 
 export type Script = Omit<Start, "command"> & { readonly id: string; readonly startedAt: number };

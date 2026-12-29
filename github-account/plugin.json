@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.github-account",
+	"version": "0.1.0",
+	"title": "GitHub account",
+	"description": "Shows and changes the GitHub account a session's agent works with, beside the model picker.",
+	"icon": "person"
+}

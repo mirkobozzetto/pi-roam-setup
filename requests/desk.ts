@@ -3,6 +3,7 @@
 // here, one at a time; it may also be edited by hand, and is read again before each use. One that can't be read is
 // left as it is: nothing is written over it.
 
+import { createHash } from "node:crypto";
 import {
 	appendFileSync,
 	mkdirSync,
@@ -16,9 +17,9 @@ import {
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { type EpochMs, type Language, type SessionId, uuidv7 } from "@earendil-works/pi-roam/v1";
-import { NO_COMMANDS } from "./commands.ts";
 import {
 	type Book,
+	type Check,
 	type Due,
 	EMPTY,
 	idFor,
@@ -55,8 +56,6 @@ export type DeskOptions = {
 	readonly home: string;
 	/** Hands `text` to a session's agent, once per `id`; rejects where it can't. */
 	readonly send: (session: SessionId, text: string, id: string) => Promise<void>;
-	/** Whether it runs commands: scripts, checks, watches. */
-	readonly commands: boolean;
 	/** What is shown changed. */
 	readonly changed: () => void;
 };
@@ -64,7 +63,6 @@ export type DeskOptions = {
 export class Desk {
 	readonly #home: string;
 	readonly #file: string;
-	readonly #commands: boolean;
 	readonly #send: DeskOptions["send"];
 	readonly #changed: () => void;
 	readonly #scripts: Scripts;
@@ -77,9 +75,8 @@ export class Desk {
 	#toDeliver = false;
 	#closed = false;
 
-	constructor({ home, commands, send, changed }: DeskOptions) {
+	constructor({ home, send, changed }: DeskOptions) {
 		this.#home = home;
-		this.#commands = commands;
 		this.#send = send;
 		this.#changed = changed;
 		this.#file = join(home, "requests.json");
@@ -91,10 +88,13 @@ export class Desk {
 	round(now = Date.now()): void {
 		const { book: read } = this.#read();
 		if (read !== undefined) {
-			// With no commands a line that has a check is told on its day, as any other.
-			const book = this.#commands
-				? read
-				: { ...read, waiting: read.waiting.map((line) => ({ ...line, check: undefined })), watches: [] };
+			// A check written in the file by hand is none: no plugin that guards the agents' commands has read it.
+			const given = this.#given();
+			const known = ({ check }: Wait) => check !== undefined && given.has(markOf(check));
+			const book = {
+				...read,
+				waiting: read.waiting.map((line) => (known(line) ? line : { ...line, check: undefined })),
+			};
 			for (const line of toTell(book, now)) {
 				this.#tell(line.tell ?? book.main, this.#words(book)("tellDay", line.what, line.id), line.details);
 				this.#set(line.id, { told: true });
@@ -122,7 +122,7 @@ export class Desk {
 
 	shown(): Shown {
 		const { book = EMPTY, trouble = "" } = this.#read();
-		const looks = [...book.waiting, ...(book.watches ?? [])].flatMap(({ last }) => last?.at ?? []);
+		const looks = book.waiting.flatMap(({ last }) => last?.at ?? []);
 		return {
 			todo: book.todo.map(({ id, what, why = "", ticket = "", tell }) => ({
 				line: id,
@@ -180,19 +180,16 @@ export class Desk {
 
 	/** Puts a line in, of either list, and answers its id. */
 	add(list: "todo" | "waiting", line: Omit<Todo, "id"> | Omit<Wait, "id">): string {
-		if ("check" in line && line.check !== undefined) this.#refuseCommands();
+		if ("check" in line && line.check !== undefined) this.#give(line.check);
 		const book = this.#book();
-		const id = idFor(
-			line.what,
-			new Set([...book.todo, ...book.waiting, ...(book.watches ?? [])].map((each) => each.id)),
-		);
+		const id = idFor(line.what, new Set([...book.todo, ...book.waiting].map((each) => each.id)));
 		this.#write({ ...book, [list]: [...book[list], { id, since: today(), ...filled(line) }] });
 		return id;
 	}
 
 	/** Changes what is given of a line, `""` taking a part away. Another day or check starts anew. */
 	change({ line: id, ...parts }: Changes): void {
-		if (parts.check !== undefined) this.#refuseCommands();
+		if (parts.check !== undefined) this.#give(parts.check);
 		const anew = "on" in parts || "at" in parts || "check" in parts;
 		this.#set(id, { ...parts, ...(anew ? { told: undefined, last: undefined } : {}) });
 	}
@@ -252,7 +249,6 @@ export class Desk {
 		session: SessionId,
 		{ title, command, folder, minutes = 20 }: { title: string; command: string; folder: string; minutes?: number },
 	): { readonly script: string; readonly log: string } {
-		this.#refuseCommands();
 		const about = { kind: "session", session } as const;
 		const { id } = this.#scripts.start({ title, command, folder, seconds: minutes * 60, about });
 		this.#changed();
@@ -284,13 +280,10 @@ export class Desk {
 		);
 		if (about.kind === "session") this.#tell(about.session, t("tellScript", title, how, after), what);
 		else if (book !== undefined) {
-			const check = [
-				...book.waiting.map((line) => ({ id: line.id, good: line.check?.good })),
-				...(book.watches ?? []),
-			].find((each) => each.id === about.id);
-			// Its line may have left meanwhile.
-			if (check !== undefined) {
-				const good = end.kind === "ended" && isGood({ good: check.good }, end.code, printed);
+			const line = book.waiting.find((each) => each.id === about.id);
+			// It may have left meanwhile.
+			if (line !== undefined) {
+				const good = end.kind === "ended" && isGood({ good: line.check?.good }, end.code, printed);
 				this.#checked(about.id, title, good, good ? (end_.split("\n").at(-1) ?? "") : how, what);
 			}
 		}
@@ -309,21 +302,31 @@ export class Desk {
 	#checked(id: string, title: string, good: boolean, text: string, more: string): void {
 		const book = this.#book();
 		const line = book.waiting.find((each) => each.id === id);
-		const { last, tell } = line ?? book.watches?.find((each) => each.id === id) ?? {};
+		if (line === undefined) return;
+		const { last, tell } = line;
 		this.#set(id, { last: { at: Date.now() as EpochMs, good, text: text.slice(0, LINE_MAX) } });
 		const t = this.#words(book);
 		const session = tell ?? book.main;
 		if (!good) {
 			if (last?.good !== false)
-				this.#tell(session, t("tellBad", title, text), [more, line?.details].filter(Boolean).join("\n\n"));
-		} else if (line !== undefined && line.check?.every === undefined) {
+				this.#tell(session, t("tellBad", title, text), [more, line.details].filter(Boolean).join("\n\n"));
+		} else if (line.check?.every === undefined) {
 			if (line.next === undefined) this.settle(id, `its check was good: ${text}`);
 			else this.#tell(session, t("tellNext", title, line.next, id), line.details);
 		}
 	}
 
-	#refuseCommands(): void {
-		if (!this.#commands) throw new Error(NO_COMMANDS);
+	/** The marks of the checks agents gave through their tools: the only commands of the file that run. */
+	#given(): Set<string> {
+		try {
+			return new Set(JSON.parse(readFileSync(join(this.#home, "given.json"), "utf8")));
+		} catch {
+			return new Set();
+		}
+	}
+
+	#give(check: Check): void {
+		writeWhole(join(this.#home, "given.json"), JSON.stringify([...this.#given().add(markOf(check))]));
 	}
 
 	#words({ language }: Book) {
@@ -398,7 +401,7 @@ export class Desk {
 		return book;
 	}
 
-	/** Gives line or watch `id` these parts, `undefined` and `""` taking one away. */
+	/** Gives line `id` these parts, `undefined` and `""` taking one away. */
 	#set(id: string, parts: Readonly<Record<string, unknown>>): void {
 		const book = this.#book();
 		let found = false;
@@ -408,12 +411,10 @@ export class Desk {
 				found = true;
 				return filled({ ...each, ...parts });
 			});
-		const { watches } = book;
 		const next = {
 			...book,
 			todo: changed(book.todo),
 			waiting: changed(book.waiting),
-			...(watches === undefined ? {} : { watches: changed(watches) }),
 		};
 		if (!found) throw new Error(`no line ${id} in Requests`);
 		this.#write(next as Book);
@@ -426,6 +427,8 @@ export class Desk {
 		this.#changed();
 	}
 }
+
+const markOf = ({ run, folder = "" }: Check) => createHash("sha256").update(`${folder}\0${run}`).digest("hex");
 
 const isQuick = ({ about, startedAt }: Script, now = Date.now()) =>
 	about.kind === "check" && now - startedAt < QUICK_MS;

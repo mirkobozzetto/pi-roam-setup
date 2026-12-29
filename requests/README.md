@@ -49,8 +49,7 @@ In `~/.local/state/pi-requests` (`PI_REQUESTS` names another folder), yours alon
 - `requests.json`: the lines, to read and to edit. It is read again every fifteen seconds and before each change; one that
   can't be read is shown as such and never written over. `main` is the session told where a line names none, or its own
   is archived; `tickets` is what a ticket's name follows in its address; `language` (`en`, `fr`) what sessions are told in.
-- `watches` in that file are scripts run again and again, about no line: `{ "id", "title", "run", "folder", "every",
-  "minutes" }`, in minutes.
+- `given.json`: the marks of the checks agents gave. A check written in the lines by hand never runs.
 - `done.jsonl`: every line that left, when and why.
 - `runs/`: each script's output and exit code, for seven days.
 
@@ -68,9 +67,8 @@ Where the part has another shape, no tab is offered and nothing else changes.
 
 ## Limits
 
-- **It runs no command by default**: no `run`, no check, no watch, so Scripts at work stays empty. They run as you, and a
-  plugin that guards `bash` by its name doesn't read them until it knows `mirko__requests__run`, and the `check` of
-  `mirko__requests__wait` and `__change`. Once it does, start Pi with `PI_REQUESTS_COMMANDS=on`.
+- **Scripts and checks run as you.** A plugin that guards `bash` by its name has to read `command` in
+  `mirko__requests__run`, and `check.run` in `mirko__requests__wait` and `__change`, too.
 - `run` and checks need a conversation that runs commands on the machine Pi runs on. A Private session has no part in
   Requests, every session's agents read it, unless the file names it as its `main`.
 - The lists but Questions are the owners' alone.

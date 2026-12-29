@@ -13,7 +13,6 @@ import {
 	HeldThings,
 	SessionHarness,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { runsCommands } from "./commands.ts";
 import { LineId, Words } from "./lines.ts";
 import { AgentsDesk, Changes, Listed, NewTodo, NewWait, Run } from "./own.ts";
 import { requestsPlugin } from "./plugin.ts";
@@ -140,7 +139,7 @@ export default defineFacet((host) => {
 			defineExtension({
 				name: requestsPlugin.id("tools"),
 				namespace: { name: NAMESPACE, description: DESCRIPTION, instructions: INSTRUCTIONS },
-				tools: runsCommands() ? tools : tools.filter(({ name }) => name !== named("run")),
+				tools,
 			}),
 		]);
 	});

@@ -1,0 +1,48 @@
+/* In the look of the account button beside it (`account-switch`). */
+
+.account {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* Orange, which Pi's colours lack: its warning is a yellow, near brown on a light page. */
+.account[data-github-account="other"] {
+	color: light-dark(#b34700, #ff9f4a);
+}
+
+/* A narrow composer, as Pi's figures switch: a long login gives its room to the model. */
+@container (inline-size <= 40rem) {
+	.login {
+		max-inline-size: 5.5rem;
+	}
+}
+
+/* The login's baseline is the row's, not the mark's. */
+.parts {
+	align-items: baseline;
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+}
+
+.parts > svg {
+	align-self: center;
+	block-size: 1em;
+	flex: none;
+	inline-size: 1em;
+}
+
+.login {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Under the folder's own account, once another is in use: the way back. */
+.folders {
+	color: var(--semantic-color-text-secondary);
+	display: block;
+	font: var(--semantic-typography-ui-secondary);
+}

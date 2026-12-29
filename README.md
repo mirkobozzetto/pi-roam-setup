@@ -5,7 +5,7 @@
   <img alt="Pi Roam with a row of session tabs, a picture in the conversation, a question above the message box and an account button" src="docs/light.png" width="720">
 </picture>
 
-Twelve plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
+Thirteen plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/apps/roam), and the settings I use around them.
 
 ## Install
 
@@ -20,7 +20,7 @@ Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linu
 
 ## What each plugin does
 
-All twelve come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
+All thirteen come on. Each switches off alone on the Plugins page, or with `pi-roam plugin off`, and the others stay.
 
 | Plugin | What it does | Its name in Pi |
 | --- | --- | --- |
@@ -28,6 +28,7 @@ All twelve come on. Each switches off alone on the Plugins page, or with `pi-roa
 | [Chat images](chat-images/README.md) | The pictures attached to a message as thumbnails, in place of their file chip. | `mirko.chat-images` |
 | [Free answer](free-answer/README.md) | A field for your own words under the choices of a question an agent asks. | `mirko.free-answer` |
 | [Account switch](account-switch/README.md) | An account button beside the model picker, whose list then holds that account's models only. | `mirko.account-switch` |
+| [GitHub account](github-account/README.md) | The GitHub account a session's agent works with, its folder's to begin with, in a button that changes it for this session only. With [hop](https://github.com/mirkobozzetto/hop) or `gh`. | `mirko.github-account` |
 | [Pinned requests](pinned-requests/README.md) | An open question stays above the message box while its card is out of sight. | `mirko.pinned-requests` |
 | [Requests](requests/README.md) | A tab before the sessions with all that waits: the agents' questions, what only you can do, who and what day is waited for, and the long scripts at work, each with a Stop. It needs Session tabs. | `mirko.requests` |
 | [Scroll keeper](scroll-keeper/README.md) | In the Mac app and Safari, scrolling up a long conversation no longer throws you to its top. | `mirko.scroll-keeper` |
@@ -60,7 +61,7 @@ message box.
 
 ## Limits
 
-- The first six change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
+- The first seven change parts of Pi's page that have no slot for a plugin, and Free answer one check of its server too. An
   update of Pi Roam can break that. A part of another shape is left alone, so what you should see then is Pi's own.
 - Free answer lets a written answer through for any question with choices, as Pi's server can't tell who asked it.
 - Session tabs replaces the look of the title bar: another plugin doing so conflicts with it. It draws no tabs on a phone.
@@ -89,7 +90,7 @@ lists many more.
 pi-roam plugin remove git:github.com/mirkobozzetto/pi-roam-setup
 ```
 
-The twelve stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
+The thirteen stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
 of your tabs is kept, in case you install again.
 
 ## The settings

@@ -7,10 +7,14 @@ export const messages = accountSwitchPlugin.messages({
 		account: "Account",
 		choose: "Choose an account",
 		lacks: (model: string) => `Doesn't have ${model}: pick another model`,
+		renames: "Right-click to rename",
+		rename: (name: string) => `Rename ${name}`,
 	},
 	fr: {
 		account: "Compte",
 		choose: "Choisir un compte",
 		lacks: (model: string) => `N'a pas ${model} : choisir un autre modèle`,
+		renames: "Clic droit pour renommer",
+		rename: (name: string) => `Renommer ${name}`,
 	},
 });

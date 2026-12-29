@@ -10,6 +10,11 @@ account in use only.
 - It lists the accounts Pi offers in the place. Picking one keeps the conversation, the model and the thinking level.
 - An account without the model in use says so. Picking it opens the list of its models; nothing changes until you pick
   one, and closing the list leaves everything as it was.
+- Right-click an account to rename it, for who may rename it in Pi: Enter saves, Escape leaves it. It is Pi's own name for
+  it, which changes everywhere.
+
+  ![An account being renamed, dark](docs/rename-dark.png)
+
 - Only a person switches: nothing changes by itself when an account reaches its limit.
 - With one account, in forms and where the choice can't change, the picker is Pi's own.
 

@@ -5,6 +5,7 @@ import { useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import type { ModelPickerHandle, ModelPickerProps } from "@earendil-works/pi-roam/v1/web/providers";
 import { type ComponentType, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { messages } from "./messages.ts";
+import { RenameField, useRename } from "./rename.tsx";
 import styles from "./web.module.css";
 
 type Rows = NonNullable<ModelPickerProps["models"]>;
@@ -35,6 +36,9 @@ function ByAccount({
 	const { t } = useMessages(messages);
 	const { value } = props;
 	const popup = usePopup();
+	/** The account whose row is a field. */
+	const [renaming, setRenaming] = useState<Account>();
+	const leave = useRef<() => void>(undefined);
 	const parts = useRef<HTMLSpanElement>(null);
 	const list = useRef<ModelPickerHandle>(null);
 	useImperativeHandle(ref, () => ({ open: () => list.current?.open() }), []);
@@ -73,7 +77,10 @@ function ByAccount({
 	return (
 		<span className={styles.parts} data-account-switch="" ref={parts}>
 			<Dropdown.Root
-				onOpenChange={popup.onOpenChange}
+				onOpenChange={(open, ...rest) => {
+					if (!open) leave.current?.();
+					popup.onOpenChange(open, ...rest);
+				}}
 				onValueChange={pick}
 				open={popup.open}
 				value={used?.provider ?? null}
@@ -90,30 +97,77 @@ function ByAccount({
 				<Dropdown.Portal>
 					<Dropdown.Positioner>
 						<Dropdown.Popup data-account-switch-accounts="">
-							<Dropdown.List>
-								{accounts.map((account) => (
-									<Dropdown.Item
-										data-account-switch-account={account.name}
-										key={account.provider}
-										value={account.provider}
-									>
-										<Dropdown.ItemText>
-											{account.name}
-											{lacks(account) ? (
-												<span className={styles.lacks} data-account-switch-lacks="">
-													{t("lacks", model ?? "")}
-												</span>
-											) : null}
-										</Dropdown.ItemText>
-										<Dropdown.ItemIndicator />
-									</Dropdown.Item>
-								))}
-							</Dropdown.List>
+							{renaming === undefined ? (
+								<Dropdown.List>
+									{accounts.map((account) => (
+										<AccountRow
+											account={account}
+											key={account.provider}
+											lacks={lacks(account) ? t("lacks", model ?? "") : undefined}
+											onRename={() => setRenaming(account)}
+										/>
+									))}
+								</Dropdown.List>
+							) : (
+								// No list meanwhile: its rows take the focus from the field as the pointer passes.
+								accounts.map(({ provider, name }) =>
+									provider === renaming.provider ? (
+										<RenameField
+											account={provider}
+											key={provider}
+											name={name}
+											leave={leave}
+											onEnd={() => setRenaming(undefined)}
+										/>
+									) : (
+										<div className={styles.still} key={provider}>
+											{name}
+										</div>
+									),
+								)
+							)}
 						</Dropdown.Popup>
 					</Dropdown.Positioner>
 				</Dropdown.Portal>
 			</Dropdown.Root>
 			<BuiltIn {...props} models={models} onChange={change} ref={list} />
 		</span>
+	);
+}
+
+/** An account in the list: a click picks it, a right click renames it, for who may. */
+function AccountRow({
+	account: { name, provider },
+	lacks,
+	onRename,
+}: {
+	readonly account: Account;
+	/** What it says where the model in use isn't one of its own. */
+	readonly lacks: string | undefined;
+	readonly onRename: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const may = useRename(provider) !== undefined;
+	return (
+		<Dropdown.Item
+			data-account-switch-account={name}
+			onContextMenu={(event) => {
+				if (!may) return;
+				event.preventDefault();
+				onRename();
+			}}
+			title={may ? t("renames") : undefined}
+			value={provider}
+		>
+			<Dropdown.ItemText>
+				{name}
+				{lacks === undefined ? null : (
+					<span className={styles.lacks} data-account-switch-lacks="">
+						{lacks}
+					</span>
+				)}
+			</Dropdown.ItemText>
+			<Dropdown.ItemIndicator />
+		</Dropdown.Item>
 	);
 }

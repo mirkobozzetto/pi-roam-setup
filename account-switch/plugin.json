@@ -1,9 +1,9 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "mirko.account-switch",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"title": "Account switch",
-	"description": "Adds an account button beside the model picker, whose list then holds that account's models only.",
+	"description": "Adds an account button beside the model picker, whose list then holds that account's models only. A right click on an account renames it.",
 	"icon": "person",
 	"requires": ["pi.providers"]
 }

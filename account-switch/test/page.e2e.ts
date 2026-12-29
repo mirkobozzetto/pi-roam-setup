@@ -81,6 +81,54 @@ it("picks no model by itself on an account without the one in use", async () => 
 	clean();
 });
 
+it("renames an account by a right click, and leaves it as it was with Escape", async () => {
+	w = await world({ colorScheme: "dark" });
+	const { browser } = w;
+	await w.open();
+	await uses("Claude Home");
+	const field = "[data-account-switch-rename]";
+	const rightClick = async (name: string) => {
+		await browser.wait(`document.querySelector('${account(name)}')?.title !== ""`);
+		const { x, y } = (await browser.evaluate(
+			`(({ x, y }) => ({ x, y }))(document.querySelector('${account(name)}').getBoundingClientRect())`,
+		)) as Record<"x" | "y", number>;
+		for (const type of ["mouseMoved", "mousePressed", "mouseReleased"])
+			await browser.call("Input.dispatchMouseEvent", {
+				type,
+				x: x + 20,
+				y: y + 8,
+				button: type === "mouseMoved" ? "none" : "right",
+				clickCount: type === "mouseMoved" ? 0 : 1,
+			});
+		await browser.wait(`document.activeElement?.matches("${field}")`);
+	};
+	const write = (words: string) => browser.call("Input.insertText", { text: words });
+	await browser.click(TRIGGER);
+	await browser.settled("[data-account-switch-accounts]");
+	await rightClick("Claude Work");
+	await write("Wo");
+	await shot("rename-dark");
+	await write("rk");
+	await browser.enter();
+	await browser.wait(`document.querySelector('${account("Work")}') !== null`);
+	// Nothing was picked.
+	await uses("Claude Home");
+	await rightClick("Work");
+	await write("Never");
+	await browser.escape();
+	await browser.wait(`document.querySelector('${account("Work")}') !== null`);
+	// The one in use: its button says the new name. A press elsewhere saves too.
+	await rightClick("Claude Home");
+	await write("Home");
+	for (const type of ["mousePressed", "mouseReleased"])
+		await browser.call("Input.dispatchMouseEvent", { type, x: 700, y: 300, button: "left", clickCount: 1 });
+	await browser.wait(`document.querySelector("${TRIGGER}").getAttribute("aria-expanded") === "false"`);
+	await uses("Home");
+	await browser.reload();
+	await uses("Home");
+	clean();
+});
+
 it("is Pi's own picker with one account", async () => {
 	w = await world({ alone: true });
 	await w.open();

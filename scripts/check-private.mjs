@@ -2,7 +2,7 @@
 // Refuses what gitleaks doesn't know: a personal path, and the names of clients and colleagues. Reads the files as they
 // are now, committed or not, and every version of every file, every file's name and every message in the history.
 //
-// The names are never in the repository: they are read from PRIVATE_NAMES, else ~/.config/pi-roam-setup/private-names.txt,
+// The names are never in the repository: they are read from PRIVATE_NAMES, else ~/.config/pirouette/private-names.txt,
 // one per line, # for a comment. --names refuses to pass without that list; the pre-push hook asks for it, GitHub can't.
 // A finding tells the name's line number among the list's names, not the name. What a picture shows is for eyes only.
 
@@ -11,7 +11,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const LIST = process.env.PRIVATE_NAMES || join(homedir(), ".config/pi-roam-setup/private-names.txt");
+const LIST = process.env.PRIVATE_NAMES || join(homedir(), ".config/pirouette/private-names.txt");
 /** The made-up people whose folders the tests and the docs name. */
 const MADE_UP = new Set(["ann"]);
 const HOME_FOLDER = /(?:\/Users\/|\/home\/|\\Users\\+|-Users-)([\w.]+)/g;

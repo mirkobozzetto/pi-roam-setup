@@ -1,4 +1,4 @@
-# pi-roam-setup
+# Pirouette
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
@@ -10,11 +10,11 @@ Thirteen plugins for [Pi Roam](https://github.com/earendil-works/pi/tree/main/ap
 ## Install
 
 ```sh
-pi-roam plugin install git:github.com/mirkobozzetto/pi-roam-setup
+pi-roam plugin install git:github.com/mirkobozzetto/pirouette
 ```
 
-Or on Pi's Plugins page: Add plugin, then `git:github.com/mirkobozzetto/pi-roam-setup`. That line follows `main`. To stay on
-one version, end it with its tag: `git:github.com/mirkobozzetto/pi-roam-setup@v0.1.0`.
+Or on Pi's Plugins page: Add plugin, then `git:github.com/mirkobozzetto/pirouette`. That line follows `main`. To stay on
+one version, end it with its tag: `git:github.com/mirkobozzetto/pirouette@v0.1.0`.
 
 Tested with **Pi Roam 1.12.0**, in the Mac app. On GitHub the checks run on Linux, against the npm package.
 
@@ -87,7 +87,7 @@ lists many more.
 ## Remove
 
 ```sh
-pi-roam plugin remove git:github.com/mirkobozzetto/pi-roam-setup
+pi-roam plugin remove git:github.com/mirkobozzetto/pirouette
 ```
 
 The thirteen stop at once, and Pi's own parts are back. Closed tabs stay archived: Restore session brings them back. The order
@@ -102,7 +102,7 @@ Code's skills and MCP servers in Pi. The install above brings none of it.
 ## Work on it
 
 ```sh
-git clone https://github.com/mirkobozzetto/pi-roam-setup && cd pi-roam-setup
+git clone https://github.com/mirkobozzetto/pirouette && cd pirouette
 pi-roam plugin install "$PWD"      # a folder is watched: edit, then Apply on the Plugins page
 scripts/test.sh check              # TypeScript, Biome, pi-roam plugin check
 scripts/test.sh unit               # the rules alone, and setup/

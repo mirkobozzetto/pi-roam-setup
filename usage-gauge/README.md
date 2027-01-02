@@ -32,7 +32,7 @@ Anthropic only: the page gets percentages and times. Only an owner of the Pi get
 
 ## Install
 
-It comes with the other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's Plugins
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's Plugins
 page.
 
 ## Test it

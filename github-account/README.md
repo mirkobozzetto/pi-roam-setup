@@ -45,7 +45,7 @@ The choice is kept in the session's own store.
 
 ## Install
 
-It comes with the other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's Plugins
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's Plugins
 page: the commands are Pi's own again at once.
 
 ## Test it

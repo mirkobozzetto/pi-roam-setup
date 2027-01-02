@@ -1,5 +1,5 @@
 {
-	"name": "pi-roam-setup-ci",
+	"name": "pirouette-ci",
 	"private": true,
 	"description": "The exact versions the checks on GitHub run with. Apart from the repository's own package.json: a clone Pi loads needs no node_modules.",
 	"devDependencies": {

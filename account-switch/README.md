@@ -27,7 +27,7 @@ own list makes: nothing else is stored or sent.
 
 ## Install
 
-It comes with the four other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's
 Plugins page.
 
 ## Test it

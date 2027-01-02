@@ -33,7 +33,7 @@ own. A form that cannot draw gives way to Pi's own too.
 
 ## Install
 
-It comes with the four other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's
 Plugins page.
 
 ## Test it

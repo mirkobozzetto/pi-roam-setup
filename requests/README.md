@@ -82,7 +82,7 @@ Where the part has another shape, no tab is offered and nothing else changes.
 
 ## Install
 
-It comes with the other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's Plugins
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's Plugins
 page. It was Project questions until 0.4.
 
 ## Test it

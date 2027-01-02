@@ -2,19 +2,19 @@
   "mcpServers": {
     "exa": {
       "command": "/path/to/node",
-      "args": ["/path/to/pi-roam-setup/setup/mcp/exa.mjs"]
+      "args": ["/path/to/pirouette/setup/mcp/exa.mjs"]
     },
     "fff": {
       "command": "/path/to/node",
-      "args": ["/path/to/pi-roam-setup/setup/mcp/from-claude.mjs", "fff", "--git-only"]
+      "args": ["/path/to/pirouette/setup/mcp/from-claude.mjs", "fff", "--git-only"]
     },
     "firecrawl-mcp": {
       "command": "/path/to/node",
-      "args": ["/path/to/pi-roam-setup/setup/mcp/from-claude.mjs", "firecrawl-mcp"]
+      "args": ["/path/to/pirouette/setup/mcp/from-claude.mjs", "firecrawl-mcp"]
     },
     "gemini-design-mcp": {
       "command": "/path/to/node",
-      "args": ["/path/to/pi-roam-setup/setup/mcp/from-claude.mjs", "gemini-design-mcp"]
+      "args": ["/path/to/pirouette/setup/mcp/from-claude.mjs", "gemini-design-mcp"]
     }
   }
 }

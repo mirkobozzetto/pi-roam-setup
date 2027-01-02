@@ -19,7 +19,7 @@ fi
 export PATH="$modules/.bin:$PATH" NODE_NO_WARNINGS=1
 folders=(github-account usage-gauge requests zones answer-look history-keys paste-text session-tabs chat-images free-answer account-switch pinned-requests test)
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/pi-roam-setup.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/pirouette.XXXXXX")
 export SHOTS_DIR="$work/.shots"
 trap 'rm -r "${work:?}"' EXIT
 cd "$here"

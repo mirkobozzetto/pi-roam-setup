@@ -37,7 +37,7 @@ most), `sizes.ts` remembers the last 300 sizes on the device, `uploads.ts` tells
 
 ## Install
 
-It comes with the four other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's
 Plugins page.
 
 ## Test it

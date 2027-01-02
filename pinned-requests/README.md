@@ -41,7 +41,7 @@ Pi updates itself: a composer or a card of another shape is left alone, and noth
 
 ## Install
 
-It comes with the four other plugins of [pi-roam-setup](../README.md#install), and can be switched off alone on Pi's
+It comes with the other plugins of [pirouette](../README.md#install), and can be switched off alone on Pi's
 Plugins page.
 
 ## Test it

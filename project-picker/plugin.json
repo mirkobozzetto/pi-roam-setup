@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mirko.project-picker",
+	"version": "0.1.0",
+	"title": "Project picker",
+	"description": "Cmd+P: type a few letters of a folder, press Enter, and it is a project with its main session open.",
+	"icon": "folder_open",
+	"requires": ["pi.coding", "pi.environments", "pi.sessions"]
+}

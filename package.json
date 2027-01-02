@@ -2,7 +2,7 @@
 	"name": "pirouette",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Thirteen plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, the GitHub account of each session, pinned requests, a tab of all that waits, a steady scroll, pasted text in full, history keys, answers set as documents, pane keys and a usage gauge.",
+	"description": "Fourteen plugins for Pi Roam and the settings around them: session tabs, picture thumbnails, free answers, an account button, the GitHub account of each session, pinned requests, a tab of all that waits, a steady scroll, pasted text in full, history keys, answers set as documents, pane keys, a usage gauge and a folder picker.",
 	"keywords": [
 		"pi-roam",
 		"pi-roam-plugin"
@@ -40,7 +40,8 @@
 			"history-keys",
 			"answer-look",
 			"zones",
-			"usage-gauge"
+			"usage-gauge",
+			"project-picker"
 		]
 	}
 }

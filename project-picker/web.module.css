@@ -1,0 +1,101 @@
+/* The picker, in Elanor's search dialog. Elanor's tokens only. */
+
+/* Never as wide as its longest path. */
+.popup {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.line,
+.heading {
+	padding-inline: calc(var(--semantic-dimension-space-padding-medium) + var(--semantic-dimension-space-padding-large));
+}
+
+.line {
+	color: var(--semantic-color-text-secondary);
+	overflow-wrap: anywhere;
+	padding-block-start: var(--semantic-dimension-space-padding-large);
+}
+
+.heading {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	grid-column: 1;
+	padding-block: var(--semantic-dimension-space-padding-small);
+	padding-inline: var(--semantic-dimension-space-padding-large);
+}
+
+/* The row goes under its buttons, which stay apart from it: a button inside a button is none. */
+.item {
+	align-items: center;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.row {
+	align-items: center;
+	border: 0;
+	cursor: pointer;
+	display: flex;
+	font: var(--semantic-typography-ui-primary);
+	gap: var(--semantic-dimension-space-control-gap-large);
+	grid-column: 1;
+	grid-row: 2;
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding-inline-end: calc(2 * var(--semantic-dimension-size-large));
+	text-align: start;
+	touch-action: manipulation;
+}
+
+.row:not([data-highlighted]) {
+	background: none;
+}
+
+.icon {
+	block-size: var(--semantic-dimension-size-icon);
+	color: var(--semantic-color-icon-secondary);
+	display: inline-flex;
+	flex: none;
+	inline-size: var(--semantic-dimension-size-icon);
+}
+
+.icon > svg {
+	block-size: 100%;
+	inline-size: 100%;
+}
+
+.name,
+.parent {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.name {
+	flex: none;
+	max-inline-size: 100%;
+}
+
+.parent {
+	color: var(--semantic-color-text-secondary);
+}
+
+.buttons {
+	display: flex;
+	grid-column: 1;
+	grid-row: 2;
+	justify-self: end;
+	margin-inline-end: var(--semantic-dimension-space-gap-small);
+}
+
+/* Only the marked row and the one under the pointer show their buttons; a favourite always shows its star. */
+@media (hover: hover) {
+	.row:not([data-highlighted]) + .buttons > :not([aria-pressed="true"]) {
+		opacity: 0;
+	}
+
+	.item:hover > .buttons > * {
+		opacity: 1;
+	}
+}
